@@ -196,6 +196,32 @@ const KEY_HOW = '<details class="ec-keyhow"' + '><summary>내 키 받는 법 (�
   '<li><b>「저장하고 모델 확인」</b>을 누릅니다. 「키가 확인됐습니다」가 나오면 끝입니다.</li>' +
   '</ol>' +
   '<p class="ec-sub">· 무료입니다. 카드 등록이나 결제 설정은 하지 않아도 됩니다(하라고 나오면 건너뛰세요).<br>· 키는 비밀번호처럼 다뤄 주세요. 카톡이나 다른 사람에게 보내지 마세요.<br>· 한 번 넣으면 내 구글 계정에 저장되어, 내 휴대폰·패드·노트북 어디서 로그인해도 자동으로 채워집니다.<br>· 무료 한도는 하루치입니다. 다 쓰면 다음 날 오후 5시쯤(한국 시간) 다시 열립니다.</p></details>';
+/* 12주 커리큘럼 카드: 지금 단계·주·주제와 목표, 이번 주 연습한 날, 주간 과제, 지난 주 결과 */
+function courseCard() {
+  if (courseOff()) return "";
+  const cn = courseNow(), C = cn.C, n = C.weeks.length;
+  if (cn.fin) return card("12주 과정을 마쳤습니다 ✓", '<p class="ec-sub">' + esc(C.name) + ' 12주를 모두 마쳤습니다. 루틴은 그대로 이어지고, 구문은 남은 것과 복습할 것이 나옵니다.</p>' + courseList(cn) + msgBox(U.courseMsg));
+  const wk = cn.wk, days = courseDays(cn), ids = coursePhraseIds(wk), known = ids.filter(id => DB.srs[id] && DB.srs[id].n > 0).length, ready = days >= 4;
+  let h = '<div class="ec-course-h"><span class="ec-sub">' + esc(C.stages[cn.stage]) + '</span><b>' + (cn.i + 1) + '주 차 / ' + n + '주 · ' + esc(wk.t) + '</b></div>';
+  h += '<div class="ec-bar"><i style="width:' + Math.round(cn.i / n * 100) + '%"></i></div>';
+  h += '<p><b>이번 주 목표</b> ' + esc(wk.goal) + '</p>';
+  h += '<p class="ec-sub">이번 주 연습 ' + days + '일 · 주제 구문 ' + known + ' / ' + ids.length + '개 시작 · 새 구문은 하루 ' + newMax() + '개까지만 나옵니다. 루틴의 구문·대화·듣기가 이 주제로 열립니다.</p>';
+  h += '<div class="ec-row">' + btn((wk.test ? "단계 점검 (레벨 테스트)" : "주간 과제: " + wk.task.t), "courseTask", null, ready ? "" : "ghost") + '</div>';
+  h += '<p class="ec-sub">' + (ready ? "이번 주에 4일 이상 연습했습니다. 주간 과제를 하면 다음 주로 넘어갑니다." : "4일쯤 연습한 뒤에 하기를 권합니다(지금 해도 됩니다). 과제를 하면 다음 주로 넘어갑니다.") + '</p>';
+  h += U.courseAsk ? '<div class="ec-alert">과제 없이 ' + (cn.i + 1) + '주 차를 건너뛸까요? 되돌릴 수 없습니다.<div class="ec-row">' + btn("건너뛰기", "courseSkip", "yes", "small") + btn("그대로 두기", "courseStay", null, "ghost small") + '</div></div>'
+    : '<div class="ec-row end">' + btn(U.courseAll ? "전체 일정 접기" : "12주 전체 일정", "courseAll", null, "ghost small") + btn("이 주 건너뛰기", "courseSkip", null, "ghost small") + '</div>';
+  if (U.courseAll) h += courseList(cn);
+  return card("12주 커리큘럼 · " + esc(C.name), h + msgBox(U.courseMsg));
+}
+function courseList(cn) {
+  const C = cn.C; let h = "";
+  C.weeks.forEach((w, i) => {
+    if (i % 4 === 0) h += '<h3>' + esc(C.stages[i / 4]) + '</h3>';
+    const d = cn.done[i], cur = i === cn.i;
+    h += '<div class="ec-cweek' + (d ? " done" : "") + (cur ? " cur" : "") + '"><b>' + (d ? "✓" : (cur ? "▶" : "·")) + ' ' + (i + 1) + '주</b> <span>' + esc(w.t) + (d ? '<small class="ec-sub"> — ' + esc(courseResLine(d)) + '</small>' : "") + '</span></div>';
+  });
+  return '<div class="ec-clist">' + h + '</div>';
+}
 function drawHome() {
   const d = today(), r = dayRec(d), p = PLAN(), goal = DB.set.minutes, min = r.sec / 60, ts = tests(), last = ts[ts.length - 1], prev = ts[ts.length - 2];
   let h = "";
@@ -219,13 +245,14 @@ function drawHome() {
   lv += '<div class="ec-sub">누적 연습 ' + hm(totalSec()) + '. 한 단계(예: B1 → B2)에 약 200시간이 기준이고, 하루 ' + goal + '분·주 6일이면 ' + planMonths(200) + '입니다. 개인차가 큽니다.</div>';
   h += card("참고 등급", lv);
   if (last) h += card("앞으로의 성장 예상", growthHtml(last.score));
+  h += courseCard();
   /* 오늘 */
   const ns = nextStep(), st = streak();
   let t = '<div class="ec-row between"><b class="ec-today">' + Math.floor(min) + '분 <span class="ec-sub">/ ' + goal + '분</span></b><span class="ec-sub">말한 문장 ' + r.said + '개 · 연속 ' + st + '일</span></div>';
   t += '<div class="ec-bar"><i style="width:' + clamp(Math.round(min / goal * 100), 0, 100) + '%"></i></div>';
   t += '<div class="ec-steps">' + STEPS.filter(k => p[k] > 0 && !(k === "rev" && r.st.revNA && !(r.st.rev > 0))).map(k => {
     const done = stepDone(k);
-    return '<button class="ec-step' + (done ? " done" : "") + '" data-act="start" data-arg="' + k + '"><span>' + STEP_NAME[k] + '</span><b>' + (done ? "✓ " : "") + Math.min(r.st[k] || 0, 99) + ' / ' + p[k] + '</b></button>';
+    return '<button class="ec-step' + (done ? " done" : "") + '" data-act="step" data-arg="' + k + '"><span>' + STEP_NAME[k] + '</span><b>' + (done ? "✓ " : "") + Math.min(r.st[k] || 0, 99) + ' / ' + p[k] + '</b></button>';
   }).join("") + '</div>';
   t += ns ? btn((STEPS.reduce((s0, k) => s0 + (r.st[k] || 0), 0) ? "이어서 하기: " : "오늘 루틴 시작: ") + STEP_NAME[ns], "routine", null, "wide") : '<div class="ec-msg">오늘 루틴을 마쳤습니다. 더 하고 싶으면 「훈련」에서 골라 주세요.</div>';
   h += card("오늘", t);
@@ -408,7 +435,7 @@ function hasWork(a) {
   return false;
 }
 function endAct() { recAbort(); speakStop(); A = null; U.note = null; U.flash = null; pendSave(); render(); window.scrollTo(0, 0); if (UPD && UPD.want > BUILD) setTimeout(updGo, 600); }
-function nextBtn() { const ns = nextStep(); return ns ? btn("다음 단계: " + STEP_NAME[ns], "start", ns) : '<div class="ec-msg">오늘 루틴을 모두 마쳤습니다.</div>'; }
+function nextBtn() { const ns = nextStep(); return ns ? btn("다음 단계: " + STEP_NAME[ns], "step", ns) : '<div class="ec-msg">오늘 루틴을 모두 마쳤습니다.</div>'; }
 function drawStage() {
   let h = '<div class="ec-row between ec-stagehead">' + btn("← 목록", "quit", null, "ghost small") + '<b>' + esc(A.title) + '</b></div>';
   if (A.quitAsk) h += '<div class="ec-msg err">아직 채점하지 않은 녹음이 있습니다. 그만두면 사라집니다.<div class="ec-row">' + btn("그만두기", "quit", "yes", "small") + btn("계속하기", "stay", null, "ghost small") + '</div></div>';
@@ -553,13 +580,17 @@ function drawBatchDone() {
 
 /* ---------- 선생님과 대화 ---------- */
 function openerFor(sc) { const list = [sc.open].concat(sc.more || []); return list[(today() + U.talkN) % list.length]; }
-function startTalk(idx, mission) {
+function startTalk(idx, mission, wk, task) {            /* wk: 이번 주 주제로 여는 대화, task: 주간 과제(한 번 대답하면 그 주를 마침) */
   if (!needKey()) return;
   const sc = D.SCENES[idx];
   if (sc.script && !U.f.script.trim()) { go("train"); setMsg("읽을 영어 원고를 먼저 넣어 주세요.", true); return; }
   A = { type: "talk", title: sc.name, scene: idx, script: sc.script ? U.f.script.trim().slice(0, 3000) : "", turns: [], q: openerFor(sc), phase: "idle", pend: null, allOpen: false, more: stepDone("talk") };   /* 오늘 몫을 이미 채우고 다시 시작했으면 끊지 않는다 */
   if (easyMode() && !sc.script && !mission) { const eo = D.EASY_OPEN[(today() + U.talkN) % D.EASY_OPEN.length]; A.title = "쉬운 대화"; A.q = eo.en; A.qKo = eo.ko; A.hint = eo.hint; }
   if (mission) { A.title = "미션 · " + mission.t; A.q = mission.open; A.mission = mission.id; A.more = false; }
+  else if (wk && !sc.script) {
+    const o = task ? wk.task : wk.open[(today() + U.talkN) % wk.open.length], en = typeof o === "string" ? o : (o.en || o.open);
+    A.title = (task ? "주간 과제 · " : "이번 주 주제 · ") + (task ? wk.task.t : wk.t); A.q = en; A.qKo = o.ko || ""; A.hint = o.hint || null; A.theme = wk.t;
+    if (task) { A.course = task; A.more = false; } }
   U.talkN++; go("train");
   if (DB.set.autoSpeak) speak(A.q, "teacher");
 }
@@ -585,12 +616,13 @@ function talkSend() {
     const c = cleanTalk(r);
     if (!c.transcript) { me.pend = null; me.phase = "idle"; pendSave(); if (U.tab !== "train") U.flash = { text: me.title + ": 말소리를 알아듣지 못했다고 합니다." }; render(); setMsg("선생님이 말소리를 알아듣지 못했다고 합니다. 다시 녹음해 주세요.", true); return; }
     const sc = D.SCENES[me.scene], words = wc(c.transcript), tags = tagsOf(c, p.m, words, !!sc.script);
-    const rec = logAdd({ k: "talk", sc: sc.id, q: me.q.slice(0, 240), tx: c.transcript.slice(0, 900), nat: c.natural.slice(0, 900), ns: c.sents.map(x => ({ en: x.en, ko: x.ko })), ch: c.chunks, s: [c.sc.pron, c.sc.inton, c.sc.flu, c.sc.gram], m: mPack(p.m, words), tags,
-      fx: c.gram.map(g => fxOf(g)), pr: c.pron.map(x => ({ w: x.word, g: x.tag })), md: model });
+    const rec = logAdd(Object.assign(me.course && !me.courseDone ? { cw: me.course } : {}, { k: "talk", sc: sc.id, q: me.q.slice(0, 240), tx: c.transcript.slice(0, 900), nat: c.natural.slice(0, 900), ns: c.sents.map(x => ({ en: x.en, ko: x.ko })), ch: c.chunks, s: [c.sc.pron, c.sc.inton, c.sc.flu, c.sc.gram], m: mPack(p.m, words), tags,
+      fx: c.gram.map(g => fxOf(g)), pr: c.pron.map(x => ({ w: x.word, g: x.tag })), md: model }));
     const day = dayRec(); day.st.talk++; day.said += sentences(c.transcript); daySave();
     me.turns.push({ q: me.q, r: c, m: p.m, words, tags, id: rec.id, model, open: false, b64: p.b64 });
     me.q = c.reply || "Thank you. Please tell me more."; me.qKo = c.replyKo || ""; me.hint = c.hint || null; me.hintOpen = false; me.pend = null; me.phase = "idle";
     if (!me.more && stepDone("talk")) me.goal = true;            /* 오늘 정한 횟수를 채우면 여기서 끝낸다 */
+    if (me.course && !me.courseDone) { me.courseDone = true; me.goal = true; me.more = false; U.courseMsg = { text: "주간 과제를 마쳤습니다. 다음 주로 넘어갑니다." }; if (typeof syncSoon === "function") syncSoon(); }
     if (me.mission && !me.missed) { me.missed = true; me.goal = true; me.more = false; missDone(me.mission, "발음 " + r0(c.sc.pron) + " · 문법 " + r0(c.sc.gram) + " · " + words + "단어"); }
     if (arrived(me.title + ": 선생님 답이 왔습니다.")) { const el = $("ecLast"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" }); if (DB.set.autoSpeak && !me.goal) speak(me.q, "teacher"); }
   }, (why, kind) => { if (A === me) failed(me, why, kind); });
@@ -630,7 +662,7 @@ function drawTalk() {
   });
   if (A.goal && !A.more && A.phase === "idle") {
     const ns = nextStep();
-    return h + card(A.mission ? "미션을 마쳤습니다 ✓" : "오늘 대화 " + PLAN().talk + "번을 채웠습니다", '<p class="ec-sub">위에서 방금 대답의 고침을 확인하고 마치면 됩니다. 정한 횟수를 채웠으니 여기서 끝냅니다.</p><div class="ec-row">' +
+    return h + card(A.mission ? "미션을 마쳤습니다 ✓" : (A.course ? "주간 과제를 마쳤습니다 ✓ 다음 주로 넘어갑니다" : "오늘 대화 " + PLAN().talk + "번을 채웠습니다"), '<p class="ec-sub">위에서 방금 대답의 고침을 확인하고 마치면 됩니다. 정한 횟수를 채웠으니 여기서 끝냅니다.</p><div class="ec-row">' +
       btn("대화 마치기", "tEnd") + (ns && ns !== "talk" ? btn("다음: " + STEP_NAME[ns], "tNext", null, "ghost") : "") + '</div><div class="ec-row end">' + btn("더 이야기하기", "tMore", null, "ghost small") + '</div>');
   }
   h += '<div class="ec-bub"><small>선생님</small>' + esc(A.q) + (A.qKo ? '<div class="ec-sub">' + esc(A.qKo) + '</div>' : "") + '<div>' + say(A.q, "다시 듣기", "teacher") + (A.hint ? ' ' + btn(A.hintOpen ? "힌트 닫기" : "어떻게 대답할지 힌트", "tHint", null, "ghost small") : "") + '</div>' +
@@ -772,8 +804,8 @@ function testFinish() {
   let tags = [], fx = [], pr = [];
   T.forEach((t, i) => { tags = tags.concat(tagsOf(t.res, t.clip.m, calc[i].words, t.k === "read")); fx = fx.concat(t.res.gram.map(g => fxOf(g))); pr = pr.concat(t.res.pron.map(x => ({ w: x.word, g: x.tag }))); });
   const prev = tests().slice(-1)[0] || null;
-  logAdd({ k: "test", score: out.total, lv: out.level, parts: out.parts, set: A.set, tags: uniq(tags), fx: fx.slice(0, 8), pr: pr.slice(0, 8), md: T[0].model,
-    tasks: T.map((t, i) => ({ k: t.k, tx: t.res.transcript.slice(0, 600), s: [t.res.sc.pron, t.res.sc.inton, t.res.sc.gram, t.res.sc.vocab, t.res.sc.task], m: mPack(t.clip.m, calc[i].words), c: t.res.comment.slice(0, 300), nat: (t.res.natural || "").slice(0, 900), ns: (t.res.sents || []).map(x => ({ en: x.en, ko: x.ko })) })) });
+  logAdd(Object.assign(A.course ? { cw: A.course } : {}, { k: "test", score: out.total, lv: out.level, parts: out.parts, set: A.set, tags: uniq(tags), fx: fx.slice(0, 8), pr: pr.slice(0, 8), md: T[0].model,
+    tasks: T.map((t, i) => ({ k: t.k, tx: t.res.transcript.slice(0, 600), s: [t.res.sc.pron, t.res.sc.inton, t.res.sc.gram, t.res.sc.vocab, t.res.sc.task], m: mPack(t.clip.m, calc[i].words), c: t.res.comment.slice(0, 300), nat: (t.res.natural || "").slice(0, 900), ns: (t.res.sents || []).map(x => ({ en: x.en, ko: x.ko })) })) }));
   const day = dayRec(); T.forEach(t => { day.said += sentences(t.res.transcript); }); daySave();
   A.out = out; A.prev = prev; A.tags = uniq(tags); A.phase = "done";
   if (arrived("레벨 테스트 채점이 끝났습니다.")) window.scrollTo(0, 0);
@@ -840,7 +872,7 @@ function drawPhrases() {
   h += card("누적 암송 (오늘 + 어제)", '<p class="ec-sub">오늘 익힌 문장에 어제 익힌 문장을 얹어, 우리말만 보고 이어서 말해 봅니다. 정답은 채점한 뒤에 나옵니다. 자기 전에 한 번 하면 좋습니다. 복습 간격은 바뀌지 않습니다.</p>' +
     btn(cu.length ? "누적 암송 시작 (" + cu.length + "문장)" : "오늘·어제 익힌 문장이 아직 없습니다", "cumGo", null, cu.length ? "" : "ghost"));
   h += card("틀렸던 문장 다시 말하기", '<p class="ec-sub">대화·다시 말하기·레벨 테스트에서 선생님이 고쳐 준 문장은 자동으로 내 구문에 담깁니다. 처음 두 번은 듣고 따라 말하고, 그다음부터는 우리말 뜻을 보고 말합니다. 전에 틀렸던 말은 채점한 뒤에 보여 줍니다. 입에 붙을 때까지 1·3·7·14·30·60일 간격으로 다시 나옵니다.</p>' +
-    '<div class="ec-row">' + btn(fx.length ? "틀렸던 문장 훈련 (" + fx.length + "개 중 " + Math.min(8, fx.length) + "개)" : "아직 고친 문장이 없습니다", "fixGo", null, fx.length ? "" : "ghost") + btn("지난 기록에서 모으기", "fixScan", null, "ghost small") + '</div>' + msgBox(U.fixMsg));
+    '<div class="ec-row">' + btn(fx.length ? (pickFix(8).length ? "틀렸던 문장 훈련 (오늘 복습할 것 " + pickFix(99).length + "개 중 " + pickFix(8).length + "개)" : "오늘 복습할 틀렸던 문장 없음 (모은 것 " + fx.length + "개)") : "아직 고친 문장이 없습니다", "fixGo", null, fx.length && pickFix(1).length ? "" : "ghost") + btn("지난 기록에서 모으기", "fixScan", null, "ghost small") + '</div>' + msgBox(U.fixMsg));
   h += card("이어 듣기 · 따라 말하기", loopCard());
   h += card("선생님 모범답안 모음", natCard());
   const list = all.filter(p => U.phCat === "all" || p.c === U.phCat);
@@ -1028,14 +1060,24 @@ const ACT = {
   mineCmp: a => { const m = MINE[+a]; if (m) playMine(m.b, m.en); },
   say: a => { const t = SAY[+a]; if (t && t.t) speak(t.t, t.role); else if (t) speak(t); },
   voice: () => { if (!speak("Hello. I am your English coach. Let's practice together.", "teacher")) { U.gmsg = { text: "이 브라우저는 읽어 주기를 지원하지 않습니다.", err: true }; render(); } },
-  routine: () => { const ns = nextStep(); ACT.start(ns || "talk"); },
+  routine: () => { const ns = nextStep(); U.themed = true; ACT.start(ns || "talk"); },
+  step: a => { U.themed = true; ACT.start(a); },                 /* 루틴에서 여는 단계는 이번 주 주제로 */
+  courseTask: () => { if (REC.on) return; const cn = courseNow(); if (cn.fin || !needKey()) return;
+    if (A && hasWork(A)) { A.quitAsk = false; go("train"); setMsg("진행 중인 훈련이 있습니다. 먼저 마치거나 「← 목록」으로 끝내 주세요.", true); return; }
+    A = null; U.tagSel = null; U.ordSel = null; U.courseMsg = null; U.courseAsk = false;
+    if (cn.wk.test) { startTest(); if (A) A.course = cn.key; return; }
+    startTalk(D.SCENES.findIndex(x => x.id === "free"), null, cn.wk, cn.key); },
+  courseSkip: a => { const cn = courseNow(); if (cn.fin) return; if (a !== "yes") { U.courseAsk = true; render(); return; } U.courseAsk = false; courseSkip(cn); U.courseMsg = { text: (cn.i + 1) + "주 차를 건너뛰었습니다." }; render(); },
+  courseStay: () => { U.courseAsk = false; render(); },
+  courseAll: () => { U.courseAll = !U.courseAll; render(); },
   start: a => {
     if (REC.on) return;
     if (A && hasWork(A)) { A.quitAsk = false; go("train"); setMsg("진행 중인 훈련이 있습니다. 먼저 마치거나 「← 목록」으로 끝내 주세요.", true); return; }
     A = null; U.tagSel = null; U.ordSel = null;
     if (a === "rev") { ACT.yestGo(); return; }
-    if (a === "lis") { U.lisMission = null; go("train"); ACT.lisNew(); return; }
-    if (a === "phr") startPhr(); else if (a === "dr") startDr(); else if (a === "talk") startTalk(U.scene); else if (a === "retell") startRetell(); else if (a === "test") startTest();
+    const themed = U.themed && !courseOff(), cn = themed ? courseNow() : null; U.themed = false;
+    if (a === "lis") { U.lisMission = null; U.lisCourse = cn && cn.wk ? cn.wk : null; go("train"); ACT.lisNew(); return; }
+    if (a === "phr") startPhr(); else if (a === "dr") startDr(); else if (a === "talk") { if (cn && cn.wk) startTalk(D.SCENES.findIndex(x => x.id === cn.wk.scene), null, cn.wk); else startTalk(U.scene); } else if (a === "retell") startRetell(); else if (a === "test") startTest();
   },
   quit: a => { if (!A) { go("train"); return; } if (a !== "yes" && hasWork(A) && !A.quitAsk) { recAbort(); A.quitAsk = true; render(); window.scrollTo(0, 0); return; } endAct(); },
   stay: () => { if (A) { A.quitAsk = false; render(); } },
@@ -1063,7 +1105,7 @@ const ACT = {
   tHint: () => { if (A && A.type === "talk") { const y = window.scrollY; A.hintOpen = !A.hintOpen; render(); window.scrollTo(0, y); } },
   level: a => { if (["auto", "easy", "std"].indexOf(a) < 0) return; if (a === "auto") delete DB.set.level; else DB.set.level = a; dbSave("set"); render(); },
   tMore: () => { if (!A || A.type !== "talk") return; A.more = true; render(); if (DB.set.autoSpeak) speak(A.q, "teacher"); },
-  tNext: () => { if (!A || A.type !== "talk" || REC.on) return; const ns = nextStep(); A = null; pendSave(); ACT.start(ns || "retell"); },
+  tNext: () => { if (!A || A.type !== "talk" || REC.on) return; const ns = nextStep(); A = null; pendSave(); U.themed = true; ACT.start(ns || "retell"); },
   tEnd: () => { A.phase = "end"; render(); window.scrollTo(0, 0); },
   /* 다시 말하기 */
   rHide: () => { A.pend = null; A.phase = "hidden"; setMsg(""); speakStop(); render(); window.scrollTo(0, 0); },
@@ -1108,7 +1150,8 @@ const ACT = {
     U.loopMsg = null; loopStart(it, { rate: U.loopRate, echo: U.loopEcho, forever: U.loopForever }); render(); },
   loopStop: () => { loopStop(); speakStop(); render(); },
   lisNew: (arg, el) => {
-    if (el) U.lisMission = null;                     /* 단추로 직접 시작한 듣기는 미션이 아니다 */
+    if (el) { U.lisMission = null; U.lisCourse = null; }   /* 단추로 직접 시작한 듣기는 미션도, 주제 듣기도 아니다 */
+    const lw = U.lisCourse; U.lisCourse = null;
     if (U.lisBusy || REC.on) return;
     if (!needKey()) return;
     if (A && hasWork(A)) { A.quitAsk = false; go("train"); setMsg("진행 중인 훈련이 있습니다. 먼저 마치거나 「← 목록」으로 끝내 주세요.", true); return; }
@@ -1116,10 +1159,10 @@ const ACT = {
     const seen = lisList().slice(0, 8).map(p => p.title).join("; ");
     U.lisBusy = true; U.lisMsg = { text: "선생님이 이야기를 쓰고 있습니다. 20초쯤 걸립니다." }; render();
     const end = m => { U.lisBusy = false; U.lisMsg = m; if (U.tab === "train" && !A) render(); };
-    gCall({ sys: SYS_LISTEN, temp: 0.9, lite: true, parts: [{ text: "MODE: listen\nTOPIC: " + LIS_TOPICS[topic][1] + "\nLEARNER LEVEL (CEFR): " + lv + ". Keep vocabulary at or slightly below this level." + easyLis + "\nDo not repeat these earlier titles: " + (seen || "none") }] }, () => {}, r => {
+    gCall({ sys: SYS_LISTEN, temp: 0.9, lite: true, parts: [{ text: "MODE: listen\nTOPIC: " + (lw ? lw.lis : LIS_TOPICS[topic][1]) + "\nLEARNER LEVEL (CEFR): " + lv + ". Keep vocabulary at or slightly below this level." + easyLis + "\nDo not repeat these earlier titles: " + (seen || "none") }] }, () => {}, r => {
       const p = lisClean(r);
       if (p.sents.length < 4) { end({ text: "이야기를 제대로 받지 못했습니다. 한 번 더 눌러 주세요.", err: true }); return; }
-      p.id = "L" + newId(); p.t = now(); p.topic = LIS_TOPICS[topic][0]; lisSave(p); U.lisBusy = false; U.lisMsg = null;
+      p.id = "L" + newId(); p.t = now(); p.topic = lw ? "이번 주 주제 · " + lw.t : LIS_TOPICS[topic][0]; lisSave(p); U.lisBusy = false; U.lisMsg = null;
       if (A || REC.on) { U.flash = { text: "듣기 이야기가 준비됐습니다. 「훈련」의 듣기에서 「지난 이야기 다시」로 열 수 있습니다." }; render(); return; }
       lisStart(p, p.topic);
     }, why => end({ text: why || "이야기를 받지 못했습니다. 잠시 뒤에 다시 눌러 주세요.", err: true }));
@@ -1149,7 +1192,8 @@ const ACT = {
     A = null; U.tagSel = null; U.ordSel = null; startBatch("phr", it, "누적 암송", null); if (A) A.again = true; },
   fixGo: () => { if (REC.on) return; if (!fixList().length) { U.fixMsg = { text: "아직 고친 문장이 없습니다. 대화나 다시 말하기를 하면 여기에 모입니다." }; render(); return; }
     if (A && hasWork(A)) { A.quitAsk = false; go("train"); setMsg("진행 중인 훈련이 있습니다. 먼저 마치거나 「← 목록」으로 끝내 주세요.", true); return; }
-    A = null; U.tagSel = null; U.ordSel = null; U.fixMsg = null; startBatch("phr", pickFix(8), "틀렸던 문장 다시 말하기", null); },
+    A = null; U.tagSel = null; U.ordSel = null; U.fixMsg = null; const fi = pickFix(8); if (!fi.length) { const nd = fixNextDue(); U.fixMsg = { text: "지금 복습할 틀렸던 문장이 없습니다. 모두 익혔거나 다음 복습 날이 남았습니다." + (nd ? " 가장 가까운 복습은 " + nd + "일 뒤입니다." : "") }; render(); return; }
+    startBatch("phr", fi, "틀렸던 문장 다시 말하기", null); },
   fixScan: () => { const n = fixCollect(); U.fixMsg = { text: n ? "지난 기록에서 고친 문장 " + n + "개를 내 구문에 담았습니다." : "새로 담을 문장이 없습니다. 이미 모두 담겨 있습니다." }; if (n) syncSoon(); render(); },
   phDel: a => { if (U.delAsk !== a) { U.delAsk = a; render(); return; } DB.my = DB.my.filter(p => p.id !== a); DB.gone[a] = now(); dbSave("my"); dbSave("gone"); syncSoon(); U.delAsk = null; render(); },
   /* 기록 */

@@ -1,6 +1,6 @@
 "use strict";
 /* 영어 말하기 코치 — 기록, 간격 반복, 녹음·측정, Gemini 연결, 선생님 지시문. 화면은 app.js, 구글 저장은 sync.js. */
-const BUILD = 44;
+const BUILD = 45;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -39,7 +39,7 @@ function dbLoad() {
   DB.srs = srs && typeof srs === "object" && !Array.isArray(srs) ? srs : {};
   DB.my = Array.isArray(my) ? my.filter(p => p && p.id && p.en) : [];
   DB.day = {};
-  if (isMap(day)) Object.keys(day).forEach(d => { const r = day[d]; if (!isMap(r) || !/^\d+$/.test(d)) return; const st = isMap(r.st) ? r.st : {}; DB.day[d] = { sec: +r.sec || 0, said: +r.said || 0, st: { phr: +st.phr || 0, dr: +st.dr || 0, talk: +st.talk || 0, retell: +st.retell || 0, rev: +st.rev || 0, lis: +st.lis || 0 } }; if (st.revNA) DB.day[d].st.revNA = 1; });
+  if (isMap(day)) Object.keys(day).forEach(d => { const r = day[d]; if (!isMap(r) || !/^\d+$/.test(d)) return; const st = isMap(r.st) ? r.st : {}; DB.day[d] = { sec: +r.sec || 0, said: +r.said || 0, st: { phr: +st.phr || 0, dr: +st.dr || 0, talk: +st.talk || 0, retell: +st.retell || 0, rev: +st.rev || 0, lis: +st.lis || 0 } }; ["revNA", "phrNA", "drNA"].forEach(k => { if (st[k]) DB.day[d].st[k] = 1; }); });
   DB.miss = miss && typeof miss === "object" && !Array.isArray(miss) ? miss : {};
   DB.set = { minutes: 30, autoSpeak: true };
   if (set && typeof set === "object") { if ([5, 15, 30, 60].indexOf(set.minutes) >= 0) DB.set.minutes = set.minutes; if (set.autoSpeak === false) DB.set.autoSpeak = false; if (set.share === false) DB.set.share = false; if (typeof set.nick === "string") DB.set.nick = set.nick.slice(0, 20); if (set.level === "easy" || set.level === "std") DB.set.level = set.level; if (+set.rate >= 0.5 && +set.rate <= 1.2) DB.set.rate = +set.rate; }
@@ -85,11 +85,12 @@ function fixFill(done) {
 }
 function fixCollect() { let n = 0; DB.log.forEach(r => { n += fixAdd(r); }); return n; }
 function fixList() { return DB.my.filter(p => String(p.ko || "").indexOf(FIX_MARK) === 0); }
-function pickFix(n) {
-  const d = today(), box = p => { const s = DB.srs[p.id]; return s && s.n > 0 ? (s.d <= d ? s.b : 50 + s.b) : -1; };
-  return fixList().slice().sort((x, y) => box(x) - box(y) || y.t - x.t).slice(0, n)
+function pickFix(n) {                               /* 복습할 때가 된 것과 아직 한 번도 안 한 것만. 이미 익혀서 다음 복습 날이 남은 문장은 내지 않는다. */
+  const d = today(), box = p => { const s = DB.srs[p.id]; return s && s.n > 0 ? s.b : -1; };
+  return fixList().filter(p => { const s = DB.srs[p.id]; return !(s && s.n > 0) || s.d <= d; }).sort((x, y) => box(x) - box(y) || y.t - x.t).slice(0, n)
     .map(p => ({ ref: p.id, task: taskFor(p.id), ko: koShow(p.ko), en: p.en, focus: "" }));
 }
+function fixNextDue() { const d = today(), ds = fixList().map(p => DB.srs[p.id]).filter(s => s && s.n > 0 && s.d > d).map(s => s.d - d); return ds.length ? Math.min.apply(null, ds) : 0; }
 /* 이전 버전(v1~v5) 기록을 옮겨 온다. 원본(ec_history)은 지우지 않는다. */
 function migrate() {
   if (store.get("ec6_migrated")) return 0;
@@ -137,7 +138,7 @@ function daySave() { lastDaySave = now(); dbSave("day"); }
 function dayActive(d) { const r = DB.day[d]; return !!r && (r.sec >= 300 || STEPS.reduce((s, k) => s + (r.st[k] || 0), 0) > 0); }
 function streak() { let d = today(), n = 0; if (!dayActive(d)) d--; while (dayActive(d)) { n++; d--; } return n; }
 /* 이번 주(월~일) 학습 현황: 날마다 한 시간·루틴 완료 여부, 맞힌 문장, 지난주 같은 요일까지와 견줌 */
-function dayDone(d) { const r = DB.day[d], p = PLAN(), from = steps2From(); return !!r && !!r.st && STEPS.every(k => !(p[k] > 0) || (r.st[k] || 0) >= p[k] || ((k === "rev" || k === "lis") && d < from) || (k === "rev" && r.st.revNA)); }
+function dayDone(d) { const r = DB.day[d], p = PLAN(), from = steps2From(); return !!r && !!r.st && STEPS.every(k => !(p[k] > 0) || (r.st[k] || 0) >= p[k] || ((k === "rev" || k === "lis") && d < from) || r.st[k + "NA"]); }
 function weekView() {
   const d = today(), mon = weekNo(d) * 7 + 4, days = [], names = ["월", "화", "수", "목", "금", "토", "일"];
   let sec = 0, said = 0, done = 0, act = 0, prev = 0, ok = 0, n = 0, turns = 0;
@@ -172,9 +173,54 @@ function recentMinPerDay() { const d = today(); let s = 0; for (let i = 0; i < 7
 function totalSec() { let s = 0; Object.keys(DB.day).forEach(d => { s += DB.day[d].sec || 0; }); return s; }
 function stepDone(step) { const r = dayRec(), p = PLAN();
   if (step === "rev" && p.rev > 0 && !(r.st.rev > 0)) { if (r.st.revNA) return true; if (!pickYest(3).length) { r.st.revNA = 1; return true; } return false; }   /* 복습할 지난 문장이 없는 날은 건너뛴다 */
+  if ((step === "phr" || step === "dr") && p[step] > 0 && (r.st[step] || 0) < p[step]) {   /* 오늘 낼 문장이 더 없으면(복습할 것도, 새로 낼 것도 없음) 그 단계는 마친 것으로 */
+    if (r.st[step + "NA"]) return true;
+    if (!(step === "phr" ? pickPhrases(1) : pickDrills(p.dr)).length) { r.st[step + "NA"] = 1; return true; }
+    return false; }
   return (r.st[step] || 0) >= (p[step] || 0); }
 function nextStep() { const o = STEPS; for (let i = 0; i < o.length; i++) if (!stepDone(o[i])) return o[i]; return null; }
 const STEP_NAME = { rev: "⓪ 지난 문장 복습", phr: "① 구문 복습", dr: "② 약점·어순 훈련", talk: "③ 선생님과 대화", retell: "④ 다시 말하기", lis: "⑤ 듣기 · 귀 뚫기" };
+
+/* ---------- 12주 커리큘럼 ---------- */
+/* 어느 주까지 했는지는 기록에서 꺼낸다: 주간 과제의 기록(cw: "std:3")이 있거나, 건너뛰기 표시(DB.miss["c_std"].w3)가 있으면 그 주는 마친 것.
+   둘 다 계정에 함께 저장되는 자리라 기기를 바꿔도 이어진다. */
+function courseOff() { return store.get("ec_nocourse") === "1"; }   /* 자동 시험에서 예전 순서로 돌려 보기 위한 스위치 */
+function courseTrack() { return easyMode() ? "easy" : "std"; }
+function courseMarks(track) { const m = DB.miss["c_" + track]; return m && typeof m === "object" ? m : {}; }
+function courseDoneMap(track) {
+  const out = {}, mk = courseMarks(track), pre = track + ":";
+  Object.keys(mk).forEach(k => { if (/^w\d+$/.test(k) && +mk[k] > 0) out[+k.slice(1)] = { t: +mk[k], skip: true }; });
+  DB.log.forEach(r => { if (r && typeof r.cw === "string" && r.cw.indexOf(pre) === 0) { const i = +r.cw.slice(pre.length); if (i >= 0 && (!out[i] || out[i].skip)) out[i] = { t: r.t, rec: r }; } });
+  return out;
+}
+function courseNow() {
+  const track = courseTrack(), C = D.COURSE[track], done = courseDoneMap(track); let i = 0; while (i < C.weeks.length && done[i]) i++;
+  const fin = i >= C.weeks.length, wk = fin ? null : C.weeks[i];
+  return { track: track, C: C, i: i, wk: wk, fin: fin, done: done, stage: fin ? 2 : Math.floor(i / 4), key: track + ":" + i };
+}
+function coursePhraseIds(wk) { const out = []; if (!wk) return out; wk.ph.forEach(x => { if (Array.isArray(x)) D.PHRASES.filter(p => p.c === x[0]).slice(x[1], x[2]).forEach(p => out.push(p.id)); else out.push(x); }); return out; }
+/* 이번 주를 시작한 날: 앞 주를 마친 날 다음 날(첫 주는 과정을 처음 본 날). 이번 주에 연습한 날 수를 센다. */
+function courseStartDay(cn) {
+  if (cn.i > 0 && cn.done[cn.i - 1]) return dayNo(cn.done[cn.i - 1].t) + 1;
+  const mk = courseMarks(cn.track); if (+mk.start > 0) return dayNo(+mk.start);
+  (DB.miss["c_" + cn.track] || (DB.miss["c_" + cn.track] = {})).start = now(); dbSave("miss"); return today();
+}
+function courseDays(cn) { const from = courseStartDay(cn), d = today(); let n = 0; for (let x = Math.max(from, d - 60); x <= d; x++) if (dayActive(x)) n++; return n; }
+function courseSkip(cn) { if (cn.fin) return; (DB.miss["c_" + cn.track] || (DB.miss["c_" + cn.track] = {}))["w" + cn.i] = now(); dbSave("miss"); if (typeof syncSoon === "function") syncSoon(); }
+/* 주간 과제 결과 한 줄 (대화 기록이면 점수·속도·멈춤, 레벨 테스트면 등급) */
+function courseResLine(x) {
+  if (!x) return ""; if (x.skip) return "건너뜀"; const r = x.rec; if (!r) return "";
+  if (r.k === "test") return "레벨 테스트 " + (r.lv || "") + " " + (r.score != null ? Math.round(r.score * 10) / 10 + "점" : "");
+  const s = r.s || [], avg = s.length ? Math.round(s.reduce((a, b) => a + (+b || 0), 0) / s.length) : null, m = r.m || [];
+  return (avg != null ? "평균 " + avg + "점" : "") + (m[5] ? " · 분당 " + Math.round(m[5]) + "단어" : "") + (m[2] != null ? " · 멈춤 " + m[2] + "번" : "");
+}
+/* 새 구문은 하루에 정해진 수만 (표준 3개, 기초 2개). 오늘 처음 나온 구문을 기록에서 센다. */
+function newMax() { return courseOff() ? 99 : (easyMode() ? 2 : 3); }
+function newToday() {
+  const d = today(), first = {};
+  DB.log.forEach(r => { if (r.k !== "phr") return; const x = dayNo(r.t); (r.it || []).forEach(it => { if (first[it[0]] == null || x < first[it[0]]) first[it[0]] = x; }); });
+  return Object.keys(first).filter(id => first[id] === d).length;
+}
 
 /* ---------- 구문 간격 반복 ---------- */
 const IV = [0, 1, 3, 7, 14, 30, 60];
@@ -201,7 +247,7 @@ function pickYest(max) {
   const ids = Object.keys(DB.srs).filter(id => by[id] && DB.srs[id].n > 0 && DB.srs[id].l < d);
   if (!ids.length) return [];
   const last = Math.max.apply(null, ids.map(id => DB.srs[id].l));
-  return ids.filter(id => DB.srs[id].l === last).sort((x, y) => DB.srs[x].b - DB.srs[y].b).slice(0, max || 3)
+  return ids.filter(id => DB.srs[id].l === last && DB.srs[id].b < 4).sort((x, y) => DB.srs[x].b - DB.srs[y].b).slice(0, max || 3)
     .map(id => ({ ref: id, task: "recall", ko: by[id].ko, en: by[id].en, focus: "" }));
 }
 function yestAgo() { const d = today(), ls = Object.keys(DB.srs).filter(id => DB.srs[id].n > 0 && DB.srs[id].l < d).map(id => DB.srs[id].l); return ls.length ? d - Math.max.apply(null, ls) : 0; }
@@ -232,10 +278,24 @@ function basicList() { return easyMode() ? D.BASIC : D.BASIC.filter(p => DB.srs[
 function stdList() { return easyMode() ? D.PHRASES.filter(p => p.c === "daily" || p.c === "keep") : D.PHRASES; }
 function allPhrases() { return DB.my.map(p => ({ id: p.id, c: "my", en: p.en, ko: koShow(p.ko) })).concat(basicList(), stdList()); }
 function phraseState(id) { const s = DB.srs[id]; if (!s || !s.n) return "new"; return s.b >= 4 ? "known" : "learning"; }
-function newOrder() {                              /* 새 구문 순서: 내가 담은 것 먼저, 그다음 상황별로 하나씩 돌아가며 */
-  const cats = Object.keys(D.CATS), by = {}; cats.forEach(c => { by[c] = stdList().filter(p => p.c === c); });
-  const out = DB.my.map(p => ({ id: p.id, c: "my", en: p.en, ko: koShow(p.ko) })).concat(easyMode() ? D.BASIC : []);   /* 기초 과정은 쉬운 구문 40개를 먼저 */
-  for (let i = 0; ; i++) { let any = false; cats.forEach(c => { if (by[c][i]) { out.push(by[c][i]); any = true; } }); if (!any) break; }
+function newOrder() {                              /* 새 구문 순서: 이번 주 주제 구문 둘에 내가 담은 것(고쳐 받은 문장) 하나씩 섞고, 그다음 지난 주 것, 나머지는 상황별로 돌아가며 */
+  if (courseOff()) { const cats = Object.keys(D.CATS), by = {}; cats.forEach(c => { by[c] = stdList().filter(p => p.c === c); });
+    const o = DB.my.map(p => ({ id: p.id, c: "my", en: p.en, ko: koShow(p.ko) })).concat(easyMode() ? D.BASIC : []);
+    for (let i = 0; ; i++) { let any = false; cats.forEach(c => { if (by[c][i]) { o.push(by[c][i]); any = true; } }); if (!any) break; }
+    return o; }
+  const by0 = {}; allPhrases().forEach(p => { by0[p.id] = p; });
+  const cn = courseNow(), C = cn.C, theme = coursePhraseIds(cn.wk).map(id => by0[id]).filter(Boolean), past = [];
+  for (let w = 0; w < cn.i && w < C.weeks.length; w++) coursePhraseIds(C.weeks[w]).forEach(id => { if (by0[id]) past.push(by0[id]); });
+  const mine = DB.my.map(p => ({ id: p.id, c: "my", en: p.en, ko: koShow(p.ko) })), out = [], seen = {};
+  const push = p => { if (p && !seen[p.id]) { seen[p.id] = 1; out.push(p); } };
+  const fresh = p => !(DB.srs[p.id] && DB.srs[p.id].n > 0), th = theme.filter(fresh), my = mine.filter(fresh);
+  while (th.length || my.length) { push(th.shift()); push(th.shift()); push(my.shift()); }
+  past.forEach(push); theme.forEach(push); mine.forEach(push);
+  {                                                  /* 과정에 들지 않은 나머지 */
+    const cats = Object.keys(D.CATS), by = {}; cats.forEach(c => { by[c] = stdList().filter(p => p.c === c); });
+    (easyMode() ? D.BASIC : []).forEach(push);
+    if (cn.fin) for (let k = 0; ; k++) { let any = false; cats.forEach(c => { if (by[c][k]) { push(by[c][k]); any = true; } }); if (!any) break; }
+  }
   return out;
 }
 function dueList() {
@@ -245,7 +305,8 @@ function dueList() {
 }
 function pickPhrases(n) {
   const due = dueList(), fresh = newOrder().filter(p => !(DB.srs[p.id] && DB.srs[p.id].n > 0));
-  return due.slice(0, n).concat(fresh.slice(0, Math.max(0, n - due.length)))
+  const room = Math.max(0, newMax() - newToday());
+  return due.slice(0, n).concat(fresh.slice(0, Math.min(room, Math.max(0, n - due.length))))
     .map(p => ({ ref: p.id, task: taskFor(p.id), ko: p.ko, en: p.en, focus: "" }));
 }
 /* 새 구문은 한 번, 틀렸던 문장은 두 번 듣고 따라 말한 뒤에 우리말만 보고 말한다 */
@@ -289,7 +350,8 @@ function tagStats() {
 }
 function focusTags() {
   const ids = tagStats().list.filter(s => s.r > 0 && !s.grad).slice(0, 3).map(s => s.g);
-  DEFAULT_FOCUS.forEach(g => { if (ids.length < 3 && ids.indexOf(g) < 0) ids.push(g); });
+  const gradOf = {}; tagStats().list.forEach(x => { gradOf[x.g] = x.grad; });
+  DEFAULT_FOCUS.forEach(g => { if (ids.length < 3 && ids.indexOf(g) < 0 && !gradOf[g]) ids.push(g); });   /* 졸업한 약점은 기본 자리로도 다시 넣지 않는다 */
   return ids;
 }
 function mistakesOf(tag, n) {                      /* 그 약점으로 실제 틀린 문장 (최근 것부터, 같은 것은 한 번만) */
@@ -317,20 +379,25 @@ function itemByRef(ref) {
 function drillItem(tag, idx) { const T = D.TAGS[tag], q = T.dr[idx]; return { ref: tag + ":" + idx, task: T.k === "g" ? "translate" : "read", ko: q.ko, en: q.en, focus: tag }; }
 function orderItem(o, idx) { const q = o.dr[idx]; return { ref: o.id + ":" + idx, task: "translate", ko: q.ko, en: q.en, focus: "g_order", rule: o.id }; }
 function drillCounts() { const c = {}; DB.log.forEach(r => { if (r.k === "dr") (r.it || []).forEach(x => { c[x[0]] = (c[x[0]] || 0) + 1; }); }); return c; }
-function leastDone(prefix, len, n, counts) {
-  const idx = []; for (let i = 0; i < len; i++) idx.push(i);
+/* 훈련 문장마다 연달아 맞힌 횟수. 세 번 연달아 맞힌 문장은 익힌 것으로 보고 더 내지 않는다. */
+function drillStreaks() { const c = {}; DB.log.forEach(r => { if (r.k === "dr") (r.it || []).forEach(x => { c[x[0]] = x[1] ? (c[x[0]] || 0) + 1 : 0; }); }); return c; }
+const DRILL_DONE = 3;
+function leastDone(prefix, len, n, counts, streaks) {
+  const idx = []; for (let i = 0; i < len; i++) if (!streaks || (streaks[prefix + ":" + i] || 0) < DRILL_DONE) idx.push(i);
   idx.sort((a, b) => (counts[prefix + ":" + a] || 0) - (counts[prefix + ":" + b] || 0) || a - b);
   return idx.slice(0, n);
 }
-function leastOrder(counts) {
-  const sum = o => o.dr.reduce((s, q, i) => s + (counts[o.id + ":" + i] || 0), 0);
-  return D.ORDER.slice().sort((a, b) => sum(a) - sum(b) || D.ORDER.indexOf(a) - D.ORDER.indexOf(b))[0];
+function leastOrder(counts, streaks) {
+  const sum = o => o.dr.reduce((s, q, i) => s + (counts[o.id + ":" + i] || 0), 0), left = o => o.dr.filter((q, i) => (streaks[o.id + ":" + i] || 0) < DRILL_DONE).length;
+  const L = D.ORDER.filter(o => left(o) > 0);
+  return L.sort((a, b) => sum(a) - sum(b) || D.ORDER.indexOf(a) - D.ORDER.indexOf(b))[0] || null;
 }
 function pickDrills(n) {
-  const top = focusTags().slice(0, 2), counts = drillCounts(), split = n >= 8 ? [3, 3, 2] : (n >= 6 ? [2, 2, 2] : [2, 1, 1]), out = [];
-  top.forEach((g, i) => { leastDone(g, D.TAGS[g].dr.length, split[i], counts).forEach(idx => out.push(drillItem(g, idx))); });
-  const o = leastOrder(counts);
-  leastDone(o.id, o.dr.length, split[2], counts).forEach(idx => out.push(orderItem(o, idx)));
+  const counts = drillCounts(), st = drillStreaks(), split = n >= 8 ? [3, 3, 2] : (n >= 6 ? [2, 2, 2] : [2, 1, 1]), out = [];
+  const tags = focusTags().filter(g => D.TAGS[g].dr.some((q, i) => (st[g + ":" + i] || 0) < DRILL_DONE)).slice(0, 2);
+  tags.forEach((g, i) => { leastDone(g, D.TAGS[g].dr.length, split[i], counts, st).forEach(idx => out.push(drillItem(g, idx))); });
+  const o = leastOrder(counts, st);
+  if (o) leastDone(o.id, o.dr.length, split[2], counts, st).forEach(idx => out.push(orderItem(o, idx)));
   return out;
 }
 function tagDrills(tag) { return D.TAGS[tag].dr.map((q, i) => drillItem(tag, i)); }
@@ -1129,7 +1196,7 @@ function stateMerge(o) {                            /* o의 내용을 이 기기
   Object.keys(day).forEach(d => {
     const b = day[d]; if (!isMap(b) || !/^\d+$/.test(d)) return; const had = !!DB.day[d], a = dayRec(+d), bs = isMap(b.st) ? b.st : {}, was = JSON.stringify(a);
     a.sec = Math.max(a.sec, +b.sec || 0); a.said = Math.max(a.said, +b.said || 0);
-    STEPS.forEach(k => { a.st[k] = Math.max(a.st[k] || 0, +bs[k] || 0); }); if (bs.revNA) a.st.revNA = 1;
+    STEPS.forEach(k => { a.st[k] = Math.max(a.st[k] || 0, +bs[k] || 0); }); ["revNA", "phrNA", "drNA"].forEach(k => { if (bs[k]) a.st[k] = 1; });
     if (!had || was !== JSON.stringify(a)) out.day++;
   });
   /* 미션 표시: 나중에 누른 쪽 (양수 = 했음, 음수 = 표시를 풂) */

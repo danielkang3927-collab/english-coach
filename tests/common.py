@@ -145,8 +145,9 @@ class T:
 def sel(act, arg=None):
     return '[data-act="%s"]' % act + ('[data-arg="%s"]' % arg if arg is not None else "")
 def click(pg, act, arg=None, nth=0):
+    if act == "start" and pg.locator(sel(act, arg)).count() == 0 and pg.locator(sel("step", arg)).count() > 0: act = "step"   # 홈의 루틴 단계·다음 단계 단추는 step
     pg.locator(", ".join(box + " " + sel(act, arg) for box in ["#ecMain", ".ec-head", "#ecNav", ".ec-fab", "#ecWarn"])).nth(nth).click()
-def has(pg, act, arg=None): return pg.locator(sel(act, arg)).count() > 0
+def has(pg, act, arg=None): return pg.locator(sel(act, arg)).count() > 0 or (act == "start" and pg.locator(sel("step", arg)).count() > 0)
 def phase(pg): return pg.evaluate("window.__ec.A ? window.__ec.A.phase : null")
 def wait_phase(pg, ph, timeout=15000): pg.wait_for_function("window.__ec.A && window.__ec.A.phase === '%s'" % ph, timeout=timeout)
 def rec(pg, sec):
