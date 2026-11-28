@@ -1,6 +1,6 @@
 "use strict";
 /* 영어 말하기 코치 — 기록, 간격 반복, 녹음·측정, Gemini 연결, 선생님 지시문. 화면은 app.js, 구글 저장은 sync.js. */
-const BUILD = 46;
+const BUILD = 47;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1087,7 +1087,8 @@ SYS_MODE.ask = [
   "If what he typed is not English or makes no sense, set en to an empty string and say so in meaning_ko."
 ].join("\n");
 /* ---------- 듣기 코너: 선생님이 새로 쓴 짧은 이야기(방송 대본을 옮기지 않는다) ---------- */
-const LIS_TOPICS = { news: ["쉬운 뉴스", "an easy news-style report about a general, timeless topic such as science, health, weather, daily life or culture. Write it yourself from general knowledge; do not copy or imitate any real broadcast, and do not present invented events as real current news"], faith: ["신앙 이야기", "a short Christian devotional reflection or testimony-style story in simple words (no long Bible quotations)"], daily: ["일상 이야기", "a short everyday story about family, food, travel or work"], field: ["선교지 생활", "a short story about daily life on a mission field: meeting neighbors, the market, a visit, a small problem solved"] };
+/* 주제 열쇠 news는 예전 기록·미션과 이어지도록 이름만 남겼다(2026-11-28부터 내용은 두 사람의 일상 대화). */
+const LIS_TOPICS = { news: ["두 사람의 대화", "a natural everyday conversation between two people (friends, neighbors or coworkers) about ordinary life: plans, food, family, a small problem. Each sentence is one speaker's line and the two speakers take turns. Use the easy spoken words people really say (get, have, take, make, contractions), not news or essay style"], faith: ["신앙 이야기", "a short Christian devotional reflection or testimony-style story in simple words (no long Bible quotations)"], daily: ["일상 이야기", "a short everyday story about family, food, travel or work"], field: ["선교지 생활", "a short story about daily life on a mission field: meeting neighbors, the market, a visit, a small problem solved"] };
 const SYS_LISTEN = [
   "You write listening practice for ONE Korean adult learner of American English. Write original text yourself. Never reproduce or closely imitate a real broadcast, article, book or song.",
   "Write for the ear: natural spoken American English with contractions and common linking, short clear sentences.",

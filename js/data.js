@@ -247,7 +247,7 @@ const D = (function(){
       {en:"May the grace of the Lord Jesus Christ be with you.", ko:"주 예수 그리스도의 은혜가 여러분과 함께하기를 빕니다."},
       {en:"May the love of God be with you.", ko:"하나님의 사랑이 여러분과 함께하기를 빕니다."},
       {en:"May the fellowship of the Holy Spirit be with you all.", ko:"성령의 교통하심이 여러분 모두와 함께하기를 빕니다."}]},
-    {id:"m_news", t:"쉬운 영어 뉴스 한 편 듣고 질문 풀기", kind:"listen", topic:"news"},
+    {id:"m_news", t:"일상 대화 한 편 듣고 질문 풀기", kind:"listen", topic:"news"},
     {id:"m_mumble", t:"익힌 문장을 이어 듣고 중얼중얼 따라 말하기", kind:"loop"},
     {id:"m_meal", t:"영어로 식사 기도 하기", kind:"talk", open:"We are about to eat together. Would you please pray for our meal? A short prayer is fine."},
     {id:"m_family", t:"오늘 있었던 일을 영어 세 문장으로 말하기", kind:"talk", open:"Tell me three things that happened today. Short sentences are fine."},
@@ -264,7 +264,8 @@ const D = (function(){
   const PLAN = {5:{rev:0, phr:3, dr:2, talk:1, retell:0, lis:0}, 15:{rev:1, phr:5, dr:4, talk:2, retell:1, lis:0}, 30:{rev:1, phr:8, dr:6, talk:4, retell:2, lis:1}, 60:{rev:1, phr:10, dr:8, talk:6, retell:3, lis:1}};
   /* 이번 버전에서 바뀐 것: 맨 위가 지금 판 (시험이 BUILD와 맞는지 확인한다) */
   const CHANGELOG = [
-    [46, "2026-11-28", "주간 과제를 루틴 안으로: 이번 주 4일째 되는 날 대화 단계가 저절로 주간 과제(또는 단계 점검)로 열림 · 쉬운 동사로 말하기 구문 24개(우리말을 그대로 옮긴 말과 견줌) · 선생님이 글말 대신 실제로 쓰는 쉬운 말로 고쳐 줌"],
+    [47, "2026-11-28", "듣기 주제 「쉬운 뉴스」와 뉴스 미션을 「두 사람의 일상 대화」 듣기로 바꿈 (지난 듣기 기록과 미션 완료 표시는 그대로)"],
+  [46, "2026-11-28", "주간 과제를 루틴 안으로: 이번 주 4일째 되는 날 대화 단계가 저절로 주간 과제(또는 단계 점검)로 열림 · 쉬운 동사로 말하기 구문 24개(우리말을 그대로 옮긴 말과 견줌) · 선생님이 글말 대신 실제로 쓰는 쉬운 말로 고쳐 줌"],
   [45, "2026-11-22", "12주 커리큘럼(표준·기초 따로): 주마다 한 주제로 구문·대화·듣기와 주간 과제, 새 구문은 하루 3개(기초 2개)까지. 이미 익힌 문장은 틀렸던 문장 복습·약점 훈련·지난 문장 복습에 다시 나오지 않음"],
   [44, "2026-11-20", "채점이 끝나면 화면 맨 위에 알림, 새 버전은 결과를 보고 넘어갈 때 저절로 적용(맨 위 띠의 「지금 바꾸기」로 바로도 가능)"],
   [43, "2026-11-19", "내 녹음 다시 듣기: 녹음한 뒤·결과 화면·대화 대답마다 「내 녹음 듣기」와 「내 소리 → 바른 소리」 번갈아 듣기"],

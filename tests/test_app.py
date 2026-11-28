@@ -740,7 +740,7 @@ def s23(b):
     ev(pg, "(function(){ window.__ec.A = null; window.__ec.go('home'); })()")
     # 듣기 미션
     ev(pg, "ACT.missGo('m_news')"); wait_js(pg, "window.__ec.A && window.__ec.A.type === 'listen'", 20000)
-    t.check("s23 듣기 미션: 뉴스 주제로 새 이야기", ev(pg, "window.__ec.A.mission") == "m_news" and "news-style" in last_text(pg))
+    t.check("s23 듣기 미션: 두 사람의 일상 대화로 새 이야기 (뉴스 아님)", ev(pg, "window.__ec.A.mission") == "m_news" and "everyday conversation between two people" in last_text(pg) and "news-style report" not in last_text(pg) and ev(pg, "LIS_TOPICS.news[0]") == "두 사람의 대화" and ev(pg, "D.MISSIONS.find(m => m.id === 'm_news').t") == "일상 대화 한 편 듣고 질문 풀기")
     click(pg, "lisStep", "3"); click(pg, "lisDone")
     t.check("s23 듣기를 마치면 완료 표시", ev(pg, "DB.miss[%d].m_news > 0" % w) and ev(pg, "window.__ec.A") is None)
     click(pg, "lisNew"); wait_js(pg, "window.__ec.A && window.__ec.A.type === 'listen'", 20000)
