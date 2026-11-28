@@ -1,6 +1,6 @@
 "use strict";
 /* 영어 말하기 코치 — 기록, 간격 반복, 녹음·측정, Gemini 연결, 선생님 지시문. 화면은 app.js, 구글 저장은 sync.js. */
-const BUILD = 45;
+const BUILD = 46;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -206,6 +206,8 @@ function courseStartDay(cn) {
   (DB.miss["c_" + cn.track] || (DB.miss["c_" + cn.track] = {})).start = now(); dbSave("miss"); return today();
 }
 function courseDays(cn) { const from = courseStartDay(cn), d = today(); let n = 0; for (let x = Math.max(from, d - 60); x <= d; x++) if (dayActive(x)) n++; return n; }
+/* 주간 과제는 따로 하지 않는다: 이번 주에 4일 연습했으면 그날 루틴의 「대화」 단계가 주간 과제로 열린다. */
+function courseReady(cn) { return !cn.fin && courseDays(cn) >= 4; }
 function courseSkip(cn) { if (cn.fin) return; (DB.miss["c_" + cn.track] || (DB.miss["c_" + cn.track] = {}))["w" + cn.i] = now(); dbSave("miss"); if (typeof syncSoon === "function") syncSoon(); }
 /* 주간 과제 결과 한 줄 (대화 기록이면 점수·속도·멈춤, 레벨 테스트면 등급) */
 function courseResLine(x) {
@@ -279,7 +281,7 @@ function stdList() { return easyMode() ? D.PHRASES.filter(p => p.c === "daily" |
 function allPhrases() { return DB.my.map(p => ({ id: p.id, c: "my", en: p.en, ko: koShow(p.ko) })).concat(basicList(), stdList()); }
 function phraseState(id) { const s = DB.srs[id]; if (!s || !s.n) return "new"; return s.b >= 4 ? "known" : "learning"; }
 function newOrder() {                              /* 새 구문 순서: 이번 주 주제 구문 둘에 내가 담은 것(고쳐 받은 문장) 하나씩 섞고, 그다음 지난 주 것, 나머지는 상황별로 돌아가며 */
-  if (courseOff()) { const cats = Object.keys(D.CATS), by = {}; cats.forEach(c => { by[c] = stdList().filter(p => p.c === c); });
+  if (courseOff()) { const cats = Object.keys(D.CATS).filter(c => c !== "verb"), by = {}; cats.forEach(c => { by[c] = stdList().filter(p => p.c === c); });
     const o = DB.my.map(p => ({ id: p.id, c: "my", en: p.en, ko: koShow(p.ko) })).concat(easyMode() ? D.BASIC : []);
     for (let i = 0; ; i++) { let any = false; cats.forEach(c => { if (by[c][i]) { o.push(by[c][i]); any = true; } }); if (!any) break; }
     return o; }
@@ -996,6 +998,11 @@ const SYS_COMMON = [
   "- When you say why something is wrong, give the reason in one Korean line with as few grammar terms as possible.",
   "- Praise is specific: quote the words he said well. Criticism is brief.",
   "- Encourage honestly. Never inflate scores. Scores are integers 0-100; 100 means indistinguishable from an educated native speaker, 60 means understandable with effort.",
+  "",
+  "SPOKEN ENGLISH FIRST",
+  "- Teach the English people actually SAY, not written or news-style English. Your own English, every 'natural' model answer and every corrected sentence use everyday spoken words: contractions and easy verbs (get, have, take, make, go, put, look, let) instead of formal vocabulary. The only exception is a truly formal moment (reading Scripture, a benediction, a set phrase of the liturgy).",
+  "- Korean learners often translate the Korean sentence word for word, or choose a stiff written word. When a correction is of that kind, the Korean reason says so in this shape and quotes the natural spoken sentence: '우리말을 그대로 옮기면 이렇게 되는데, 원어민은 보통 「...」라고 말해요.'",
+  "- Never push him toward harder words. When he says something in a natural spoken way, praise exactly that.",
   "",
   "PATTERN TAGS",
   "Every correction carries exactly one tag id from this fixed list, copied exactly. For a grammar or wording correction with no better fit use g_word. For a pronunciation item with no fit use an empty string.",

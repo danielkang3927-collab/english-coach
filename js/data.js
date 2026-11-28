@@ -87,7 +87,7 @@ const D = (function(){
   ];
 
   /* 구문 은행: [분류, 영어, 한국어] */
-  const CATS = {daily:"일상·생활", keep:"대화 이어가기", story:"간증", gospel:"복음 전하기", worship:"예배 인도", prayer:"기도", sermon:"설교"};
+  const CATS = {daily:"일상·생활", keep:"대화 이어가기", story:"간증", gospel:"복음 전하기", worship:"예배 인도", prayer:"기도", sermon:"설교", verb:"쉬운 동사로 말하기"};
   const P = [
     ["daily","Nice to meet you. I'm a pastor from Korea.","만나서 반갑습니다. 저는 한국에서 온 목사입니다."],
     ["daily","There are four of us in my family.","우리 가족은 네 명입니다."],
@@ -178,10 +178,35 @@ const D = (function(){
     ["sermon","Here is the good news.","여기 좋은 소식이 있습니다."],
     ["sermon","So how should we respond?","그러면 우리는 어떻게 응답해야 할까요?"],
     ["sermon","Let me close with this thought.","이 말씀으로 마무리하겠습니다."],
-    ["sermon","May this truth stay with you this week.","이 진리가 한 주간 여러분과 함께하기를 바랍니다."]
+    ["sermon","May this truth stay with you this week.","이 진리가 한 주간 여러분과 함께하기를 바랍니다."],
+    /* 쉬운 동사로 말하기: [분류, 원어민이 실제로 하는 말, 뜻, 우리말을 그대로 옮긴 어색한 말, 한 줄 이유] */
+    ["verb","I got here ten minutes ago.","저는 10분 전에 도착했어요.","I arrived at here ten minutes ago.","'도착하다'에서 arrive만 떠올리지만, 말할 때는 get here를 훨씬 많이 써요."],
+    ["verb","Let's get together this week.","이번 주에 한번 만나요.","Let's meet and have time this week.","'만나서 시간을 보내다'는 get together 한마디로 말해요."],
+    ["verb","I didn't get what you said.","말씀을 이해하지 못했어요.","I couldn't understand your saying.","'이해하다'는 understand보다 get이 더 가볍고 자주 쓰여요."],
+    ["verb","It's getting cold these days.","요즘 추워지고 있어요.","The weather is becoming cold.","'~해지다'는 become보다 get을 써요."],
+    ["verb","I have a lot going on this week.","이번 주에 일이 많아요.","I have many works this week.","'일이 많다'를 many works로 옮기면 어색해요. a lot going on이라고 해요."],
+    ["verb","I had a great time today.","오늘 정말 즐거웠어요.","Today was very fun to me.","'즐거웠다'는 have a great time으로 말해요."],
+    ["verb","Do you have a minute?","잠깐 시간 있으세요?","Do you have time a little?","'잠깐'은 a minute으로 말해요."],
+    ["verb","Take your time.","천천히 하세요.","Do it slowly.","Do it slowly는 '느리게 해라'로 들려요. 서두르지 말라는 뜻은 Take your time이에요."],
+    ["verb","It takes about an hour to get there.","거기까지 한 시간쯤 걸려요.","The time is one hour until there.","'시간이 걸리다'는 It takes로 시작해요."],
+    ["verb","I'll take care of it.","제가 처리할게요.","I will handle and solve it.","'맡아서 처리하다'는 take care of 한 덩어리로 말해요."],
+    ["verb","That makes sense.","이해가 되네요.","I can understand that logic.","'말이 된다, 이해된다'는 make sense를 써요."],
+    ["verb","I couldn't make it yesterday.","어제 못 갔어요.","I couldn't go and attend yesterday.","'(약속·모임에) 가다'는 make it이라고 해요."],
+    ["verb","You made my day.","덕분에 오늘 행복하네요.","Because of you, today I am happy.","'덕분에'를 because of you로 옮기기보다 You made my day라고 해요."],
+    ["verb","How did it go?","어떻게 됐어요?","How was the result?","결과를 물을 때 result 대신 go를 써요."],
+    ["verb","It went really well.","정말 잘됐어요.","The result was very good.","'잘됐다'는 It went well이라고 해요."],
+    ["verb","I'm looking forward to seeing you.","만나 뵙기를 기대하고 있어요.","I expect to meet you.","expect는 '당연히 그럴 줄 안다'로 들려요. 기대하는 마음은 look forward to예요."],
+    ["verb","Let me look into it.","제가 알아볼게요.","I will investigate about it.","investigate는 수사하는 느낌이에요. '알아보다'는 look into예요."],
+    ["verb","I ran into an old friend yesterday.","어제 옛 친구를 우연히 만났어요.","I met an old friend by accident.","'우연히 만나다'는 run into 한마디예요."],
+    ["verb","I'm not feeling well today.","오늘 몸이 안 좋아요.","My body condition is bad today.","'몸 상태'를 body condition으로 옮기지 않고 feel well을 써요."],
+    ["verb","I'll let you know by tomorrow.","내일까지 알려 드릴게요.","I will inform you until tomorrow.","'알려 주다'는 let you know, '~까지'는 until이 아니라 by예요."],
+    ["verb","Let me put it this way.","이렇게 말씀드려 볼게요.","I will explain with another expression.","다르게 설명할 때 put it this way라고 해요."],
+    ["verb","I can't wait to see you.","빨리 보고 싶어요.","I want to see you quickly.","quickly는 동작이 빠르다는 뜻이에요. '어서 보고 싶다'는 can't wait예요."],
+    ["verb","It's up to you.","편하신 대로 하세요.","Please do as you are comfortable.","'편하신 대로'는 It's up to you라고 해요."],
+    ["verb","I'm on my way.","가는 중이에요.","I am going there now.","'가는 중'은 on my way가 가장 자연스러워요."]
   ];
   const cnt = {};
-  const PHRASES = P.map(function(r){ cnt[r[0]] = (cnt[r[0]]||0)+1; return {id:r[0]+cnt[r[0]], c:r[0], en:r[1], ko:r[2]}; });
+  const PHRASES = P.map(function(r){ cnt[r[0]] = (cnt[r[0]]||0)+1; var o = {id:r[0]+cnt[r[0]], c:r[0], en:r[1], ko:r[2]}; if (r[3]) { o.kr = r[3]; o.why = r[4] || ""; } return o; });
 
   const SCENES = [
     {id:"daily", name:"일상 대화", open:"Hi! I'm glad to practice English with you. Tell me about your family. Who do you live with, and what do you like to do together?"},
@@ -239,7 +264,8 @@ const D = (function(){
   const PLAN = {5:{rev:0, phr:3, dr:2, talk:1, retell:0, lis:0}, 15:{rev:1, phr:5, dr:4, talk:2, retell:1, lis:0}, 30:{rev:1, phr:8, dr:6, talk:4, retell:2, lis:1}, 60:{rev:1, phr:10, dr:8, talk:6, retell:3, lis:1}};
   /* 이번 버전에서 바뀐 것: 맨 위가 지금 판 (시험이 BUILD와 맞는지 확인한다) */
   const CHANGELOG = [
-    [45, "2026-11-22", "12주 커리큘럼(표준·기초 따로): 주마다 한 주제로 구문·대화·듣기와 주간 과제, 새 구문은 하루 3개(기초 2개)까지. 이미 익힌 문장은 틀렸던 문장 복습·약점 훈련·지난 문장 복습에 다시 나오지 않음"],
+    [46, "2026-11-28", "주간 과제를 루틴 안으로: 이번 주 4일째 되는 날 대화 단계가 저절로 주간 과제(또는 단계 점검)로 열림 · 쉬운 동사로 말하기 구문 24개(우리말을 그대로 옮긴 말과 견줌) · 선생님이 글말 대신 실제로 쓰는 쉬운 말로 고쳐 줌"],
+  [45, "2026-11-22", "12주 커리큘럼(표준·기초 따로): 주마다 한 주제로 구문·대화·듣기와 주간 과제, 새 구문은 하루 3개(기초 2개)까지. 이미 익힌 문장은 틀렸던 문장 복습·약점 훈련·지난 문장 복습에 다시 나오지 않음"],
   [44, "2026-11-20", "채점이 끝나면 화면 맨 위에 알림, 새 버전은 결과를 보고 넘어갈 때 저절로 적용(맨 위 띠의 「지금 바꾸기」로 바로도 가능)"],
   [43, "2026-11-19", "내 녹음 다시 듣기: 녹음한 뒤·결과 화면·대화 대답마다 「내 녹음 듣기」와 「내 소리 → 바른 소리」 번갈아 듣기"],
   [42, "2026-11-18", "Gemini 키는 사람마다 자기 키로: 함께 쓰던 키는 더 내려받지 않고, 자기 키는 자기 계정의 모든 기기에 자동으로 채워짐"],
@@ -327,40 +353,40 @@ const D = (function(){
   const o3 = (en, ko, hen, hko) => ({en, ko, hint: {en: hen, ko: hko}});
   const COURSE = {
     std: {name: "표준 과정", stages: ["1단계 · 나를 말하기 (목표 B1)", "2단계 · 예배와 기도 인도 (목표 B1+)", "3단계 · 복음과 설교 (목표 B2 진입)"], weeks: [
-      {t: "자기소개와 가족", goal: "처음 만난 사람에게 나와 가족을 1분 동안 소개한다.", ph: [["daily",0,6],["keep",0,3]], scene: "daily",
+      {t: "자기소개와 가족", goal: "처음 만난 사람에게 나와 가족을 1분 동안 소개한다.", ph: [["daily",0,6],["keep",0,3],["verb",0,2]], scene: "daily",
         open: ["Nice to meet you! Please introduce yourself. Where are you from, and what do you do?", "Tell me about your family. Who do you live with, and what are they like?", "What do you and your family like to do together on your day off?", "Why did you become a pastor? Tell me in a few sentences."],
         lis: "a short self-introduction by a friendly person who has just moved to a new town: name, family, work and one hobby", task: {t: "1분 자기소개", open: "Please introduce yourself for about one minute. Tell me your name, where you are from, about your family, and what you do."}},
-      {t: "하루 일과와 이웃", goal: "어제 한 일을 순서대로 말하고, 이웃에게 먼저 말을 건다.", ph: [["daily",6,12],["keep",3,6]], scene: "life",
+      {t: "하루 일과와 이웃", goal: "어제 한 일을 순서대로 말하고, 이웃에게 먼저 말을 건다.", ph: [["daily",6,12],["keep",3,6],["verb",2,4]], scene: "life",
         open: ["Tell me about your day yesterday, from morning to evening.", "Tell me about your neighborhood. What do you like about living there?", "Imagine I am your new neighbor. Say hello and ask me three questions.", "What do you usually do on Sunday? Tell me in order."],
         lis: "a short story about one ordinary day, told in order from morning to night, including one small conversation with a neighbor", task: {t: "어제 하루를 순서대로 1분", open: "Tell me about your day yesterday from morning to night, for about one minute. Use words like first, then, after that, and finally."}},
-      {t: "내 간증 ① 예수님을 만나기까지", goal: "예수님을 만나기 전의 나와 만난 때를 과거형으로 말한다.", ph: [["story",0,7],["keep",6,9]], scene: "testimony",
+      {t: "내 간증 ① 예수님을 만나기까지", goal: "예수님을 만나기 전의 나와 만난 때를 과거형으로 말한다.", ph: [["story",0,7],["keep",6,9],["verb",4,6]], scene: "testimony",
         open: ["What was your life like before you met Jesus?", "When and how did you first hear about Jesus?", "Tell me about the day you decided to follow Jesus. Where were you, and what happened?", "Who helped you come to faith? Tell me about that person."],
         lis: "a short first-person testimony about life before knowing Jesus and the day the speaker first believed, in simple past tense", task: {t: "간증 앞부분 1분 30초", open: "Please share the first part of your testimony for about a minute and a half: what your life was like before you met Jesus, and how you met Him."}},
-      {t: "내 간증 ② 달라진 삶", goal: "간증 전체를 2분 동안 이어 말하고, 1단계를 점검한다.", ph: [["story",7,14],["keep",9,12]], scene: "testimony",
+      {t: "내 간증 ② 달라진 삶", goal: "간증 전체를 2분 동안 이어 말하고, 1단계를 점검한다.", ph: [["story",7,14],["keep",9,12],["verb",6,8]], scene: "testimony",
         open: ["How did your life change after you met Jesus? Give me one example.", "Tell me about a hard time when God helped you.", "What is God teaching you these days?", "Please tell me your whole testimony in about two minutes."],
         lis: "a short first-person testimony about how the speaker's life changed after believing in Jesus, with one concrete example", test: true, task: {t: "1단계 점검: 레벨 테스트", open: ""}},
-      {t: "예배 인도 ① 여는 말과 찬양", goal: "예배를 여는 말, 찬양과 봉헌 안내를 원고 없이 말한다.", ph: [["worship",0,7]], scene: "worship",
+      {t: "예배 인도 ① 여는 말과 찬양", goal: "예배를 여는 말, 찬양과 봉헌 안내를 원고 없이 말한다.", ph: [["worship",0,7],["verb",8,10]], scene: "worship",
         open: ["Imagine the service is starting now. Please welcome everyone and open the service.", "Please invite the congregation to stand and sing the first hymn.", "Please lead the offering. Say a few words before the offering and after it.", "A visitor came today for the first time. Please welcome that person in front of everyone."],
         lis: "a worship leader opening a small Sunday service: welcome, call to worship, invitation to sing, and the offering, in simple words", task: {t: "예배 여는 말부터 봉헌까지 1분", open: "Please lead the beginning of a worship service for about one minute: welcome the people, invite them to stand and sing, and lead the offering."}},
-      {t: "예배 인도 ② 성경 봉독과 광고, 축도", goal: "성경 봉독 안내, 광고, 축도까지 예배의 뒷부분을 이끈다.", ph: [["worship",7,14]], scene: "worship",
+      {t: "예배 인도 ② 성경 봉독과 광고, 축도", goal: "성경 봉독 안내, 광고, 축도까지 예배의 뒷부분을 이끈다.", ph: [["worship",7,14],["verb",10,12]], scene: "worship",
         open: ["Please introduce today's Scripture reading and invite everyone to read together.", "Please give two announcements for this week: a Bible study and a shared meal.", "Please close the service and give the benediction.", "Please lead the whole order of service briefly, from the welcome to the benediction."],
         lis: "a worship leader guiding the second half of a small service: Scripture reading, two short announcements, and the closing blessing", task: {t: "성경 봉독 안내부터 축도까지 1분", open: "Please lead the second half of a worship service for about one minute: introduce the Scripture reading, give one announcement, and close with a benediction."}},
-      {t: "기도 인도 ① 감사와 간구", goal: "감사와 간구가 들어간 짧은 기도를 영어로 드린다.", ph: [["prayer",0,6]], scene: "worship",
+      {t: "기도 인도 ① 감사와 간구", goal: "감사와 간구가 들어간 짧은 기도를 영어로 드린다.", ph: [["prayer",0,6],["verb",12,14]], scene: "worship",
         open: ["Please pray a short prayer of thanks before a meal.", "A church member is sick. Please pray for that person.", "Please pray for this church and for the people in this town.", "Please open a meeting with a short prayer."],
         lis: "a short, simple spoken prayer of thanks and request offered by a pastor at the start of a small group meeting", task: {t: "대표 기도 1분", open: "Please lead a prayer for about one minute, as if you were praying in front of the congregation. Include thanks, a request for the church, and a closing."}},
-      {t: "기도 인도 ② 중보와 축복", goal: "한 사람을 위해 중보하고 축복하는 기도를 하고, 2단계를 점검한다.", ph: [["prayer",6,12]], scene: "worship",
+      {t: "기도 인도 ② 중보와 축복", goal: "한 사람을 위해 중보하고 축복하는 기도를 하고, 2단계를 점검한다.", ph: [["prayer",6,12],["verb",14,16]], scene: "worship",
         open: ["A family is moving to another country. Please pray a blessing over them.", "Someone tells you, 'I lost my job.' Comfort that person and pray for them.", "Please pray for a new believer who was baptized today.", "Please pray for the children of the church."],
         lis: "a pastor visiting a family at home, listening to their worry, and then praying a short blessing over them", test: true, task: {t: "2단계 점검: 레벨 테스트", open: ""}},
-      {t: "복음 설명 ① 하나님의 사랑과 우리의 죄", goal: "하나님의 사랑과 죄의 문제를 쉬운 말로 설명한다.", ph: [["gospel",0,6]], scene: "gospel",
+      {t: "복음 설명 ① 하나님의 사랑과 우리의 죄", goal: "하나님의 사랑과 죄의 문제를 쉬운 말로 설명한다.", ph: [["gospel",0,6],["verb",16,18]], scene: "gospel",
         open: ["I have never been to church. Who is God? Please explain simply.", "People say 'God loves you.' What does that mean?", "What is sin? I think I am a good person.", "Why do people need God? Please explain with an example from everyday life."],
         lis: "a friendly conversation in which a Christian explains to a neighbor, in very simple words, that God made us and loves us and that sin separates us from Him", task: {t: "하나님의 사랑과 죄를 1분 30초로 설명", open: "I have never heard the gospel. For about a minute and a half, please explain who God is, that He loves me, and what sin is. Use simple words."}},
-      {t: "복음 설명 ② 십자가와 초대", goal: "십자가와 부활, 믿음으로의 초대까지 복음을 2분에 전한다.", ph: [["gospel",6,12]], scene: "gospel",
+      {t: "복음 설명 ② 십자가와 초대", goal: "십자가와 부활, 믿음으로의 초대까지 복음을 2분에 전한다.", ph: [["gospel",6,12],["verb",18,20]], scene: "gospel",
         open: ["Why did Jesus die on the cross? Please explain simply.", "What does it mean to believe in Jesus?", "I want to believe, but I don't know how to start. What should I do?", "Please explain the whole gospel to me in about two minutes."],
         lis: "a friendly conversation in which a Christian explains the cross and the resurrection in simple words and gently invites a neighbor to believe", task: {t: "복음 전체를 2분으로", open: "Please explain the whole gospel to me in about two minutes: God's love, our sin, the cross and resurrection of Jesus, and how I can respond."}},
-      {t: "설교 ① 본문과 한 가지 요점", goal: "본문을 소개하고 설교의 한 가지 요점을 분명히 말한다.", ph: [["sermon",0,7]], scene: "sermon",
+      {t: "설교 ① 본문과 한 가지 요점", goal: "본문을 소개하고 설교의 한 가지 요점을 분명히 말한다.", ph: [["sermon",0,7],["verb",20,22]], scene: "sermon",
         open: ["Choose a Bible passage you love. Please introduce it and tell me why you chose it.", "What is the one main point of that passage? Say it in one or two sentences.", "Please explain the background of the passage simply.", "Begin a sermon on that passage: greet the people, read the main verse in your own words, and state your main point."],
         lis: "the opening two minutes of a simple sermon: greeting, introducing the Bible passage, and stating one clear main point", task: {t: "설교 도입 2분", open: "Please give the opening of a sermon for about two minutes: greet the congregation, introduce your Bible passage, and clearly state your one main point."}},
-      {t: "설교 ② 예화와 적용", goal: "예화와 적용을 붙여 3분짜리 짧은 설교를 하고, 3단계를 점검한다.", ph: [["sermon",7,14]], scene: "sermon",
+      {t: "설교 ② 예화와 적용", goal: "예화와 적용을 붙여 3분짜리 짧은 설교를 하고, 3단계를 점검한다.", ph: [["sermon",7,14],["verb",22,24]], scene: "sermon",
         open: ["Tell me a short story from your own life that explains your sermon's main point.", "How should we live this week because of this passage? Give two practical steps.", "Please finish your sermon with a short closing and a prayer.", "Please preach a short sermon of about three minutes: passage, one point, a story, and an application."],
         lis: "the last part of a simple sermon: one short everyday illustration, one practical application for the week, and a closing sentence", test: true, task: {t: "3단계 점검: 레벨 테스트", open: ""}}
     ]},

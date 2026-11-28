@@ -983,13 +983,13 @@ def s27(b):
     ctx, pg, errs = page(b, init="window.__COURSE=1;"); set_key(pg); ev(pg, "localStorage.setItem('ec_nopre','1')")
     home = lambda: (ev(pg, "(function(){ window.__ec.A = null; window.__ec.go('home'); })()"), text(pg))[1]
     h = home()
-    t.check("s27 홈에 12주 커리큘럼: 표준 과정 1단계 1주 차와 목표·주간 과제", "12주 커리큘럼 · 표준 과정" in h and "1주 차 / 12주 · 자기소개와 가족" in h and "이번 주 목표" in h and "주간 과제: 1분 자기소개" in h and "1단계" in h and has(pg, "courseTask"))
+    t.check("s27 홈에 12주 커리큘럼: 표준 과정 1단계 1주 차와 목표·주간 과제", "12주 커리큘럼 · 표준 과정" in h and "1주 차 / 12주 · 자기소개와 가족" in h and "이번 주 목표" in h and "주간 과제 「1분 자기소개」" in h and "따로 할 것은 없습니다" in h and "1단계" in h and has(pg, "courseTask"))
     wk_ids = ev(pg, "coursePhraseIds(courseNow().wk)")
     it = ev(pg, "pickPhrases(8)")
-    t.check("s27 새 구문은 하루 3개까지만, 이번 주 주제 구문에서", len(it) == 3 and all(x["ref"] in wk_ids for x in it) and len(wk_ids) == 9, [it, wk_ids])
+    t.check("s27 새 구문은 하루 3개까지만, 이번 주 주제 구문에서", len(it) == 3 and all(x["ref"] in wk_ids for x in it) and len(wk_ids) == 11, [it, wk_ids])
     click(pg, "step", "phr"); n0 = ev(pg, "window.__ec.A.items.length"); fill_batch_and_send(pg)
     t.check("s27 세 개를 하고 나면 오늘은 새 구문이 더 나오지 않고 구문 단계는 마친 것으로", n0 == 3 and ev(pg, "newToday()") == 3 and ev(pg, "pickPhrases(8).length") == 0 and ev(pg, "stepDone('phr')") is True and ev(pg, "dayRec().st.phrNA") == 1)
-    h = home(); t.check("s27 홈의 구문 단계에 ✓, 주제 구문 3 / 9개 시작", pg.locator('.ec-step.done[data-arg="phr"]').count() == 1 and "주제 구문 3 / 9개 시작" in h)
+    h = home(); t.check("s27 홈의 구문 단계에 ✓, 주제 구문 3 / 11개 시작", pg.locator('.ec-step.done[data-arg="phr"]').count() == 1 and "주제 구문 3 / 11개 시작" in h)
     ev(pg, "(function(){ const d = today(); Object.keys(DB.srs).forEach(id => { DB.srs[id].d = d - 0; DB.srs[id].l = d - 1; }); DB.log.forEach(r => { r.t -= 86400000; }); })()")   # 하루가 지난 것으로
     it2 = ev(pg, "pickPhrases(8)")
     t.check("s27 다음 날: 복습할 3개 + 새 구문 3개", len(it2) == 6 and sorted(x["ref"] for x in it2[:3]) == sorted(x["ref"] for x in it) and all(x["task"] == "shadow" and x["ref"] not in [y["ref"] for y in it] for x in it2[3:]) and all(x["ref"] in wk_ids for x in it2), it2)
@@ -1021,7 +1021,7 @@ def s27(b):
     t.check("s27 다시 열어도 3주 차", ev(pg, "courseNow().i") == 2 and "3주 차 / 12주" in text(pg))
     # 4주 차는 레벨 테스트
     ev(pg, "(function(){ courseSkip(courseNow()); window.__ec.render(); })()")
-    t.check("s27 4주 차 과제는 단계 점검(레벨 테스트)", "단계 점검 (레벨 테스트)" in text(pg))
+    t.check("s27 4주 차 과제는 단계 점검(레벨 테스트)", "단계 점검(레벨 테스트)" in text(pg))
     click(pg, "courseTask"); a = ev(pg, "window.__ec.A")
     t.check("s27 레벨 테스트가 과정 표시를 달고 시작", a["type"] == "test" and a["course"] == "std:3")
     ev(pg, "(function(){ var A=window.__ec.A; A.tasks.forEach(function(t){ t.clip=window.__fakeClip(6); }); A.i=A.tasks.length-1; testSend(); })()"); wait_phase(pg, "done", 40000)
@@ -1048,7 +1048,7 @@ def s27(b):
     # 기초 과정
     ctx, pg, errs = page(b, init="window.__COURSE=1;"); set_key(pg); ev(pg, "localStorage.setItem('ec_nopre','1'); DB.set.level = 'easy'; dbSave('set'); window.__ec.go('home')")
     h = text(pg)
-    t.check("s27 기초 과정: 따로 짠 12주 (1주 차 인사하기)", "12주 커리큘럼 · 기초 과정" in h and "1주 차 / 12주 · 인사하기" in h and "주간 과제: 인사 세 마디" in h and "하루 2개까지만" in h)
+    t.check("s27 기초 과정: 따로 짠 12주 (1주 차 인사하기)", "12주 커리큘럼 · 기초 과정" in h and "1주 차 / 12주 · 인사하기" in h and "주간 과제 「인사 세 마디」" in h and "하루 2개까지만" in h)
     it = ev(pg, "pickPhrases(6)")
     t.check("s27 기초 과정: 새 구문 하루 2개, 인사 구문부터", len(it) == 2 and [x["en"] for x in it] == ["Hello. How are you?", "I'm good, thank you."], it)
     click(pg, "step", "talk"); a = ev(pg, "window.__ec.A")
@@ -1061,6 +1061,46 @@ def s27(b):
     t.check("s27 두 과정 모든 주에 주제 질문·듣기·과제·구문이 빠짐없이 있음", allw is True)
     t.check("s27 공개 저장소에 올라가는 내용에 가족·성도 실명 없음", not any(n in open(os.path.join(ROOT, "js/data.js"), encoding="utf-8").read() for n in ["Gloria", "글로리아", "강동윤", "하영"]))
     bad = handlers_ok(pg); t.check("s27 기초 과정 처리기·오류 없음", bad == [] and not real(errs), [bad, real(errs)]); shot(pg, "p52_course_easy"); ctx.close()
+
+def s28(b):
+    print("\n== s28 주간 과제는 루틴 안에서 · 쉬운 동사(구어체) ==")
+    ctx, pg, errs = page(b, init="window.__COURSE=1;"); set_key(pg); ev(pg, "localStorage.setItem('ec_nopre','1')")
+    past = "(function(n){ const d = today(); for (let k = 1; k <= n; k++) { const r = dayRec(d - k); r.st.phr = 3; r.sec = 600; } (DB.miss.c_std || (DB.miss.c_std = {})).start = Date.now() - 6 * 86400000; daySave(); window.__ec.A = null; window.__ec.go('home'); })(%d)"
+    ev(pg, past % 2); h = text(pg)
+    t.check("s28 3일째까지: 홈의 대화 단계 아래에 이번 주 주제, 과제는 따로 하지 않는다는 안내", pg.locator('.ec-step[data-arg="talk"] .ec-stepsub').inner_text() == "자기소개와 가족" and pg.locator('.ec-step[data-arg="phr"] .ec-stepsub').inner_text() == "자기소개와 가족" and "따로 할 것은 없습니다" in h and ev(pg, "courseReady(courseNow())") is False)
+    ev(pg, past % 3); ev(pg, "dayRec().st.phr = 1; daySave(); window.__ec.go('home')"); h = text(pg)
+    t.check("s28 4일째: 대화 단계가 「오늘은 주간 과제」로 바뀌고 안내도 바뀜", ev(pg, "courseReady(courseNow())") is True and pg.locator('.ec-step[data-arg="talk"] .ec-stepsub').inner_text() == "오늘은 주간 과제: 1분 자기소개" and "오늘 루틴의 ③ 대화 단계가" in h, h[:400])
+    click(pg, "step", "talk"); a = ev(pg, "window.__ec.A")
+    t.check("s28 루틴의 대화를 누르면 주간 과제 질문으로 열림 (따로 누를 것 없음)", a["type"] == "talk" and a["course"] == "std:0" and a.get("inRoutine") is True and a["title"] == "주간 과제 · 1분 자기소개" and "introduce yourself" in a["q"])
+    ev(pg, "(function(){ var A=window.__ec.A; A.pend=window.__fakeClip(6); talkSend(); })()"); pg.wait_for_function("window.__ec.A.turns.length === 1", timeout=15000)
+    t.check("s28 첫 대답으로 과제가 끝나 2주 차가 되고, 대화는 오늘 횟수까지 이어짐", ev(pg, "courseNow().i") == 1 and ev(pg, "DB.log[DB.log.length-1].cw") == "std:0" and not ev(pg, "window.__ec.A.goal") and ev(pg, "window.__ec.A.phase") == "idle" and ev(pg, "dayRec().st.talk") == 1)
+    ev(pg, "(function(){ var A=window.__ec.A; A.pend=window.__fakeClip(4); talkSend(); })()"); pg.wait_for_function("window.__ec.A.turns.length === 2", timeout=15000)
+    t.check("s28 두 번째 대답은 과제 표시 없이 보통 대화 기록", ev(pg, "DB.log[DB.log.length-1].cw") is None and ev(pg, "courseNow().i") == 1)
+    ev(pg, "window.__ec.A = null; window.__ec.go('home')")
+    t.check("s28 홈: 2주 차 주제로 바뀜", "2주 차 / 12주 · 하루 일과와 이웃" in text(pg) and pg.locator('.ec-step[data-arg="phr"] .ec-stepsub').inner_text() == "하루 일과와 이웃")
+    shot(pg, "p53_routine_course")
+    # 단계 점검 주: 루틴의 대화 단계가 레벨 테스트로 열리고, 마치면 대화 단계가 채워짐
+    ev(pg, "(function(){ courseSkip(courseNow()); courseSkip(courseNow()); const d = today(); DB.miss.c_std.w1 = DB.miss.c_std.w2 = Date.now() - 6 * 86400000; dayRec().st.talk = 0; daySave(); window.__ec.go('home'); })()")
+    t.check("s28 4주 차 4일째: 대화 단계에 「오늘은 단계 점검」", ev(pg, "courseNow().i") == 3 and ev(pg, "courseReady(courseNow())") is True and pg.locator('.ec-step[data-arg="talk"] .ec-stepsub').inner_text() == "오늘은 단계 점검 (레벨 테스트)", [ev(pg, "courseNow().i"), ev(pg, "courseDays(courseNow())")])
+    click(pg, "step", "talk"); a = ev(pg, "window.__ec.A")
+    t.check("s28 루틴에서 레벨 테스트가 열림", a["type"] == "test" and a["course"] == "std:3" and a["viaRoutine"] is True)
+    ev(pg, "(function(){ var A=window.__ec.A; A.tasks.forEach(function(t){ t.clip=window.__fakeClip(6); }); A.i=A.tasks.length-1; testSend(); })()"); wait_phase(pg, "done", 40000)
+    t.check("s28 테스트를 마치면 5주 차가 되고 오늘의 대화 단계도 채워짐", ev(pg, "courseNow().i") == 4 and ev(pg, "stepDone('talk')") is True)
+    # 쉬운 동사 구문: 우리말을 그대로 옮긴 말과 견줌
+    v = ev(pg, "D.PHRASES.filter(p => p.c === 'verb')")
+    t.check("s28 쉬운 동사 구문 24개 모두에 그대로 옮긴 말과 이유가 있고, 주마다 2개씩 들어감", len(v) == 24 and all(p.get("kr") and p.get("why") and p["kr"] != p["en"] for p in v) and ev(pg, "D.COURSE.std.weeks.every((w, i) => coursePhraseIds(w).filter(id => id.indexOf('verb') === 0).length === 2)") and ev(pg, "D.PHRASES[0].id") == "daily1")
+    ev(pg, "(function(){ startBatch('phr', [{ ref: 'verb8', task: 'shadow', en: 'Take your time.', ko: '천천히 하세요.', focus: '' }, { ref: 'verb1', task: 'recall', en: 'I got here ten minutes ago.', ko: '저는 10분 전에 도착했어요.', focus: '' }], '구문', null); })()")
+    tx = text(pg)
+    t.check("s28 새 구문 화면: 「우리말을 그대로 옮기면 / 원어민은 보통」과 이유", "우리말을 그대로 옮기면" in tx and "Do it slowly." in tx and "원어민은 보통" in tx and "서두르지 말라는 뜻" in tx)
+    ev(pg, "(function(){ var A = window.__ec.A; A.i = 1; window.__ec.render(); })()")
+    t.check("s28 떠올려 말하는 문제에서는 채점 전에 정답이 드러나지 않음", "I got here" not in text(pg) and "arrived at here" not in text(pg))
+    ev(pg, "(function(){ var A = window.__ec.A; A.clips = [window.__fakeClip(1), window.__fakeClip(1)]; A.phase = 'done'; A.res = [{ ok: true, heard: 'Take your time' }, { ok: false, heard: 'I arrived here', tag: 'g_word' }]; window.__ec.render(); })()")
+    t.check("s28 결과 화면에서는 두 문장 모두 견줌이 보임", pg.locator(".ec-kr").count() == 2 and "I arrived at here ten minutes ago." in text(pg))
+    ev(pg, "window.__ec.A = null")
+    t.check("s28 선생님 지침에 구어체 우선과 한국어 간섭 설명이 들어감", ev(pg, "SYS_COMMON.indexOf('SPOKEN ENGLISH FIRST') > 0 && SYS_COMMON.indexOf('우리말을 그대로 옮기면') > 0"))
+    ev(pg, "DB.set.level = 'easy'; dbSave('set'); window.__ec.go('home')")
+    t.check("s28 기초 과정: 쉬운 동사 묶음은 섞이지 않고, 단계 아래 주제 표시는 있음", not any(p["c"] == "verb" for p in ev(pg, "allPhrases()")) and pg.locator('.ec-step[data-arg="talk"] .ec-stepsub').count() == 1)
+    bad = handlers_ok(pg); t.check("s28 처리기·오류 없음", bad == [] and not real(errs), [bad, real(errs)]); ctx.close()
 
 def s14(b):
     print("\n== s14 채점 중 안내 ==")
@@ -1312,8 +1352,8 @@ def s4(b):
     click(pg, "quit")
     # 구문
     click(pg, "tab", "phr")
-    t.check("s4 구문 화면: 전체 92개(기본 90 + 내 구문 2), 상태 숫자", pg.locator(".ec-ph").count() == 92 + NF and pg.locator(".ec-stat").count() == 3)
-    exp = {"daily": 12, "keep": 12, "story": 14, "gospel": 12, "worship": 14, "prayer": 12, "sermon": 14, "my": 2 + NF, "all": 92 + NF}
+    t.check("s4 구문 화면: 전체 116개(기본 114 + 내 구문 2), 상태 숫자", pg.locator(".ec-ph").count() == 116 + NF and pg.locator(".ec-stat").count() == 3)
+    exp = {"daily": 12, "keep": 12, "story": 14, "gospel": 12, "worship": 14, "prayer": 12, "sermon": 14, "verb": 24, "my": 2 + NF, "all": 116 + NF}
     got = {}
     for c in exp: click(pg, "phCat", c); got[c] = pg.locator(".ec-ph").count()
     t.check("s4 상황별 구문 개수", got == exp, got)
