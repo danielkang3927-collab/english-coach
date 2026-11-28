@@ -981,7 +981,11 @@ def s26(b):
 def s27(b):
     print("\n== s27 12주 커리큘럼 · 익힌 문장은 다시 내지 않기 ==")
     ctx, pg, errs = page(b, init="window.__COURSE=1;"); set_key(pg); ev(pg, "localStorage.setItem('ec_nopre','1')")
-    home = lambda: (ev(pg, "(function(){ window.__ec.A = null; window.__ec.go('home'); })()"), text(pg))[1]
+    ev(pg, "window.__ec.go('home')"); h0 = text(pg)
+    t.check("s27 홈에 따로 된 커리큘럼 카드 없이, 오늘 루틴 안에 한 줄만 (눌러야 자세히)", "1주 차 / 12주 · 자기소개와 가족" in h0 and "이번 주 목표" not in h0 and "12주 커리큘럼" not in h0 and pg.locator(".ec-steps").locator("xpath=..").locator(".ec-cline").count() == 1 and not has(pg, "courseSkip"))
+    click(pg, "courseAll"); t.check("s27 한 줄을 누르면 목표·일정이 펼쳐지고, 다시 누르면 접힘", "이번 주 목표" in text(pg) and "▶ 1주" in text(pg))
+    click(pg, "courseAll"); t.check("s27 접힘", "이번 주 목표" not in text(pg)); click(pg, "courseAll"); t.check("s27 다시 펼침", "이번 주 목표" in text(pg))
+    home = lambda: (ev(pg, "(function(){ window.__ec.A = null; window.__ec.U.courseAll = true; window.__ec.go('home'); })()"), text(pg))[1]
     h = home()
     t.check("s27 홈에 12주 커리큘럼: 표준 과정 1단계 1주 차와 목표·주간 과제", "12주 커리큘럼 · 표준 과정" in h and "1주 차 / 12주 · 자기소개와 가족" in h and "이번 주 목표" in h and "주간 과제 「1분 자기소개」" in h and "따로 할 것은 없습니다" in h and "1단계" in h and has(pg, "courseTask"))
     wk_ids = ev(pg, "coursePhraseIds(courseNow().wk)")
@@ -1009,7 +1013,7 @@ def s27(b):
     t.check("s27 주간 과제: 과제 질문으로 대화가 열림", a["type"] == "talk" and a["title"] == "주간 과제 · 1분 자기소개" and a["course"] == "std:0" and "introduce yourself" in a["q"])
     ev(pg, "(function(){ var A=window.__ec.A; A.pend=window.__fakeClip(6); talkSend(); })()"); pg.wait_for_function("window.__ec.A.turns.length === 1", timeout=15000)
     t.check("s27 과제에 한 번 대답하면 기록에 주 번호가 남고 다음 주로", ev(pg, "DB.log[DB.log.length-1].cw") == "std:0" and ev(pg, "courseNow().i") == 1 and "주간 과제를 마쳤습니다" in text(pg) and ev(pg, "window.__ec.A.goal") is True)
-    h = home(); click(pg, "courseAll"); h = text(pg)
+    h = home()
     t.check("s27 홈: 2주 차로 바뀌고, 전체 일정에 1주 ✓와 결과(평균 점수·속도·멈춤)", "2주 차 / 12주 · 하루 일과와 이웃" in h and "✓ 1주" in h and "평균 " in h and "멈춤 " in h and "▶ 2주" in h and "3단계" in h, h[:500])
     shot(pg, "p51_course")
     # 건너뛰기: 물어본 뒤에만
@@ -1019,6 +1023,7 @@ def s27(b):
     t.check("s27 건너뛰면 3주 차 (계정에 함께 저장되는 자리에 표시)", ev(pg, "courseNow().i") == 2 and ev(pg, "DB.miss.c_std.w1") > 0 and "3주 차 / 12주 · 내 간증 ①" in text(pg) and "건너뜀" in text(pg))
     pg.reload(); pg.wait_for_function("window.__ec")
     t.check("s27 다시 열어도 3주 차", ev(pg, "courseNow().i") == 2 and "3주 차 / 12주" in text(pg))
+    ev(pg, "window.__ec.U.courseAll = true")
     # 4주 차는 레벨 테스트
     ev(pg, "(function(){ courseSkip(courseNow()); window.__ec.render(); })()")
     t.check("s27 4주 차 과제는 단계 점검(레벨 테스트)", "단계 점검(레벨 테스트)" in text(pg))
@@ -1046,14 +1051,14 @@ def s27(b):
     t.check("s27 12주를 마치면 마침 안내와 전체 결과", "12주 과정을 마쳤습니다" in text(pg) and "✓ 12주" in text(pg) and ev(pg, "pickPhrases(8).length") >= 0)
     bad = handlers_ok(pg); t.check("s27 표준 과정 처리기·오류 없음", bad == [] and not real(errs), [bad, real(errs)]); ctx.close()
     # 기초 과정
-    ctx, pg, errs = page(b, init="window.__COURSE=1;"); set_key(pg); ev(pg, "localStorage.setItem('ec_nopre','1'); DB.set.level = 'easy'; dbSave('set'); window.__ec.go('home')")
+    ctx, pg, errs = page(b, init="window.__COURSE=1;"); set_key(pg); ev(pg, "localStorage.setItem('ec_nopre','1'); DB.set.level = 'easy'; dbSave('set'); window.__ec.U.courseAll = true; window.__ec.go('home')")
     h = text(pg)
     t.check("s27 기초 과정: 따로 짠 12주 (1주 차 인사하기)", "12주 커리큘럼 · 기초 과정" in h and "1주 차 / 12주 · 인사하기" in h and "주간 과제 「인사 세 마디」" in h and "하루 2개까지만" in h)
     it = ev(pg, "pickPhrases(6)")
     t.check("s27 기초 과정: 새 구문 하루 2개, 인사 구문부터", len(it) == 2 and [x["en"] for x in it] == ["Hello. How are you?", "I'm good, thank you."], it)
     click(pg, "step", "talk"); a = ev(pg, "window.__ec.A")
     t.check("s27 기초 과정: 주제 대화에 우리말 뜻과 대답 힌트", a["title"] == "이번 주 주제 · 인사하기" and a["qKo"] and a["hint"]["en"] and a["hint"]["ko"], a)
-    ev(pg, "window.__ec.A = null; window.__ec.go('home')"); click(pg, "courseTask"); a = ev(pg, "window.__ec.A")
+    ev(pg, "window.__ec.A = null; window.__ec.U.courseAll = true; window.__ec.go('home')"); click(pg, "courseTask"); a = ev(pg, "window.__ec.A")
     t.check("s27 기초 과정 주간 과제: 우리말 뜻·힌트와 함께", a["course"] == "easy:0" and a["qKo"] and a["hint"]["en"].startswith("Hello."))
     ev(pg, "(function(){ var A=window.__ec.A; A.pend=window.__fakeClip(3); talkSend(); })()"); pg.wait_for_function("window.__ec.A.turns.length === 1", timeout=15000)
     t.check("s27 기초 과정도 과제를 하면 2주 차, 표준 과정 진도와는 따로", ev(pg, "courseNow().i") == 1 and ev(pg, "courseDoneMap('std')[0]") is None)
@@ -1065,7 +1070,7 @@ def s27(b):
 def s28(b):
     print("\n== s28 주간 과제는 루틴 안에서 · 쉬운 동사(구어체) ==")
     ctx, pg, errs = page(b, init="window.__COURSE=1;"); set_key(pg); ev(pg, "localStorage.setItem('ec_nopre','1')")
-    past = "(function(n){ const d = today(); for (let k = 1; k <= n; k++) { const r = dayRec(d - k); r.st.phr = 3; r.sec = 600; } (DB.miss.c_std || (DB.miss.c_std = {})).start = Date.now() - 6 * 86400000; daySave(); window.__ec.A = null; window.__ec.go('home'); })(%d)"
+    past = "(function(n){ const d = today(); for (let k = 1; k <= n; k++) { const r = dayRec(d - k); r.st.phr = 3; r.sec = 600; } (DB.miss.c_std || (DB.miss.c_std = {})).start = Date.now() - 6 * 86400000; daySave(); window.__ec.A = null; window.__ec.U.courseAll = true; window.__ec.go('home'); })(%d)"
     ev(pg, past % 2); h = text(pg)
     t.check("s28 3일째까지: 홈의 대화 단계 아래에 이번 주 주제, 과제는 따로 하지 않는다는 안내", pg.locator('.ec-step[data-arg="talk"] .ec-stepsub').inner_text() == "자기소개와 가족" and pg.locator('.ec-step[data-arg="phr"] .ec-stepsub').inner_text() == "자기소개와 가족" and "따로 할 것은 없습니다" in h and ev(pg, "courseReady(courseNow())") is False)
     ev(pg, past % 3); ev(pg, "dayRec().st.phr = 1; daySave(); window.__ec.go('home')"); h = text(pg)

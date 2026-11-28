@@ -211,20 +211,26 @@ function krHtml(ref) {
 /* 12주 커리큘럼 카드: 지금 단계·주·주제와 목표, 이번 주 연습한 날, 주간 과제, 지난 주 결과 */
 function courseCard() {
   if (courseOff()) return "";
-  const cn = courseNow(), C = cn.C, n = C.weeks.length;
-  if (cn.fin) return card("12주 과정을 마쳤습니다 ✓", '<p class="ec-sub">' + esc(C.name) + ' 12주를 모두 마쳤습니다. 루틴은 그대로 이어지고, 구문은 남은 것과 복습할 것이 나옵니다.</p>' + courseList(cn) + msgBox(U.courseMsg));
-  const wk = cn.wk, days = courseDays(cn), ids = coursePhraseIds(wk), known = ids.filter(id => DB.srs[id] && DB.srs[id].n > 0).length, ready = days >= 4;
-  let h = '<div class="ec-course-h"><span class="ec-sub">' + esc(C.stages[cn.stage]) + '</span><b>' + (cn.i + 1) + '주 차 / ' + n + '주 · ' + esc(wk.t) + '</b></div>';
-  h += '<div class="ec-bar"><i style="width:' + Math.round(cn.i / n * 100) + '%"></i></div>';
-  h += '<p><b>이번 주 목표</b> ' + esc(wk.goal) + '</p>';
-  h += '<p class="ec-sub">이번 주 연습 ' + days + '일 · 주제 구문 ' + known + ' / ' + ids.length + '개 시작 · 새 구문은 하루 ' + newMax() + '개까지만 나옵니다. 쉬운 동사로 말하는 구문이 주마다 2개씩 함께 나옵니다.</p>';
-  const tn = wk.test ? "단계 점검(레벨 테스트)" : "주간 과제 「" + wk.task.t + "」";
-  h += '<div class="ec-msg">' + (ready ? "오늘 루틴의 ③ 대화 단계가 " + esc(tn) + "로 열립니다. 평소처럼 루틴만 하면 다음 주로 넘어갑니다."
-    : "따로 할 것은 없습니다. 아래 「오늘」 루틴만 하면 됩니다. 이번 주 4일째 되는 날, 루틴의 ③ 대화 단계가 저절로 " + esc(tn) + "로 열립니다. (앞으로 " + Math.max(1, 4 - days) + "일)") + '</div>';
-  h += U.courseAsk ? '<div class="ec-alert">과제 없이 ' + (cn.i + 1) + '주 차를 건너뛸까요? 되돌릴 수 없습니다.<div class="ec-row">' + btn("건너뛰기", "courseSkip", "yes", "small") + btn("그대로 두기", "courseStay", null, "ghost small") + '</div></div>'
-    : '<div class="ec-row end">' + btn(U.courseAll ? "전체 일정 접기" : "12주 전체 일정", "courseAll", null, "ghost small") + btn("과제 미리 하기", "courseTask", null, "ghost small") + btn("이 주 건너뛰기", "courseSkip", null, "ghost small") + '</div>';
-  if (U.courseAll) h += courseList(cn);
-  return card("12주 커리큘럼 · " + esc(C.name), h + msgBox(U.courseMsg));
+  const cn = courseNow(), C = cn.C, n = C.weeks.length, open = !!U.courseAll;
+  const line = t => '<button class="ec-cline" data-act="courseAll"><span>' + t + '</span><small>' + (open ? "접기 ▴" : "일정 ▾") + '</small></button>';
+  if (cn.fin) return line("12주 과정을 마쳤습니다 ✓") + (open ? '<div class="ec-cbox"><p class="ec-sub">12주 커리큘럼 · ' + esc(C.name) + '을 모두 마쳤습니다. 루틴은 그대로 이어지고, 구문은 남은 것과 복습할 것이 나옵니다.</p>' + courseList(cn) + '</div>' : "") + msgBox(U.courseMsg);
+  const wk = cn.wk;
+  let h = line((cn.i + 1) + '주 차 / ' + n + '주 · ' + esc(wk.t));
+  if (open) {
+    const days = courseDays(cn), ids = coursePhraseIds(wk), known = ids.filter(id => DB.srs[id] && DB.srs[id].n > 0).length, ready = days >= 4;
+    const tn = wk.test ? "단계 점검(레벨 테스트)" : "주간 과제 「" + wk.task.t + "」";
+    let d = '<p class="ec-sub">12주 커리큘럼 · ' + esc(C.name) + ' · ' + esc(C.stages[cn.stage]) + '</p>';
+    d += '<div class="ec-bar"><i style="width:' + Math.round(cn.i / n * 100) + '%"></i></div>';
+    d += '<p><b>이번 주 목표</b> ' + esc(wk.goal) + '</p>';
+    d += '<p class="ec-sub">이번 주 연습 ' + days + '일 · 주제 구문 ' + known + ' / ' + ids.length + '개 시작 · 새 구문은 하루 ' + newMax() + '개까지만 나옵니다.</p>';
+    d += '<p class="ec-sub">' + (ready ? "오늘 루틴의 ③ 대화 단계가 " + esc(tn) + "로 열립니다."
+      : "따로 할 것은 없습니다. 이번 주 4일째 되는 날, 루틴의 ③ 대화 단계가 저절로 " + esc(tn) + "로 열립니다. (앞으로 " + Math.max(1, 4 - days) + "일)") + '</p>';
+    d += courseList(cn);
+    d += U.courseAsk ? '<div class="ec-alert">과제 없이 ' + (cn.i + 1) + '주 차를 건너뛸까요? 되돌릴 수 없습니다.<div class="ec-row">' + btn("건너뛰기", "courseSkip", "yes", "small") + btn("그대로 두기", "courseStay", null, "ghost small") + '</div></div>'
+      : '<div class="ec-row end">' + btn("과제 미리 하기", "courseTask", null, "ghost small") + btn("이 주 건너뛰기", "courseSkip", null, "ghost small") + '</div>';
+    h += '<div class="ec-cbox">' + d + '</div>';
+  }
+  return h + msgBox(U.courseMsg);
 }
 function courseList(cn) {
   const C = cn.C; let h = "";
@@ -258,11 +264,11 @@ function drawHome() {
   lv += '<div class="ec-sub">누적 연습 ' + hm(totalSec()) + '. 한 단계(예: B1 → B2)에 약 200시간이 기준이고, 하루 ' + goal + '분·주 6일이면 ' + planMonths(200) + '입니다. 개인차가 큽니다.</div>';
   h += card("참고 등급", lv);
   if (last) h += card("앞으로의 성장 예상", growthHtml(last.score));
-  h += courseCard();
   /* 오늘 */
   const ns = nextStep(), st = streak();
   let t = '<div class="ec-row between"><b class="ec-today">' + Math.floor(min) + '분 <span class="ec-sub">/ ' + goal + '분</span></b><span class="ec-sub">말한 문장 ' + r.said + '개 · 연속 ' + st + '일</span></div>';
   t += '<div class="ec-bar"><i style="width:' + clamp(Math.round(min / goal * 100), 0, 100) + '%"></i></div>';
+  t += courseCard();                                   /* 커리큘럼은 따로 카드로 두지 않고 오늘 루틴 안의 한 줄로 */
   t += '<div class="ec-steps">' + STEPS.filter(k => p[k] > 0 && !(k === "rev" && r.st.revNA && !(r.st.rev > 0))).map(k => {
     const done = stepDone(k);
     return '<button class="ec-step' + (done ? " done" : "") + '" data-act="step" data-arg="' + k + '"><span>' + STEP_NAME[k] + stepSub(k) + '</span><b>' + (done ? "✓ " : "") + Math.min(r.st[k] || 0, 99) + ' / ' + p[k] + '</b></button>';
