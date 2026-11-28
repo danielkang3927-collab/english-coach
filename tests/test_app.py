@@ -987,6 +987,7 @@ def s27(b):
     click(pg, "courseAll"); t.check("s27 접힘", "이번 주 목표" not in text(pg)); click(pg, "courseAll"); t.check("s27 다시 펼침", "이번 주 목표" in text(pg))
     home = lambda: (ev(pg, "(function(){ window.__ec.A = null; window.__ec.U.courseAll = true; window.__ec.go('home'); })()"), text(pg))[1]
     h = home()
+    t.check("s27 홈의 첫 카드가 「오늘」 (키가 있을 때), 루틴 시작 단추가 첫 화면 안에 보임", ev(pg, "document.querySelector('#ecMain .ec-card h2, #ecMain .ec-card .ec-card-h').innerText.trim()") == "오늘" and ev(pg, "(function(){ window.__ec.U.courseAll = false; window.__ec.render(); window.scrollTo(0, 0); const b = document.querySelector('[data-act=\"routine\"]').getBoundingClientRect(); window.__ec.U.courseAll = true; window.__ec.render(); return b.bottom <= window.innerHeight; })()"), ev(pg, "document.querySelector('#ecMain .ec-card').innerText.slice(0, 40)"))
     t.check("s27 홈에 12주 커리큘럼: 표준 과정 1단계 1주 차와 목표·주간 과제", "12주 커리큘럼 · 표준 과정" in h and "1주 차 / 12주 · 자기소개와 가족" in h and "이번 주 목표" in h and "주간 과제 「1분 자기소개」" in h and "따로 할 것은 없습니다" in h and "1단계" in h and has(pg, "courseTask"))
     wk_ids = ev(pg, "coursePhraseIds(courseNow().wk)")
     it = ev(pg, "pickPhrases(8)")

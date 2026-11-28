@@ -248,7 +248,18 @@ function drawHome() {
   if (fbReady() && SYNC.ask) h += card("계정 확인이 필요합니다", '<p>이 기기의 기록을 지금 로그인한 계정에 합칠지 정해 주세요.</p>' + btn("설정에서 정하기", "tab", "set"));
   else if (fbReady() && !AUTH.uid) h += card("기기를 바꿔도 기록이 이어지게", '<p class="ec-sub">구글로 로그인하면 휴대폰·아이패드·노트북에서 같은 기록을 씁니다. 기록은 합치기만 하고 지우지 않습니다.</p>' + btn("구글로 로그인", "login"));
   if (!G.key && AUTH.uid) h += card("내 Gemini 키를 넣어 주세요 (무료, 2분)", '<p class="ec-sub">채점은 각자 자기 구글 계정의 무료 키로 합니다. 한 번 넣으면 내 계정에 저장되어 내 휴대폰·패드·노트북 어디서 로그인해도 자동으로 채워집니다. 다른 사람과는 나누지 않습니다.</p><div class="ec-row">' + btn("설정에서 키 넣기 (받는 법 안내)", "keyHow", null, "") + '</div>');
-  if (easyMode()) h += card("기초 과정으로 진행 중", '<p class="ec-sub">쉬운 문장을 천천히, 짧게, 되풀이합니다. 오늘 할 일은 아래 「오늘」의 단계만 차례로 누르면 됩니다. 소리가 빠르면 「설정」에서 더 느리게 바꿀 수 있습니다.</p><p class="ec-sub">익힌 쉬운 구문 <b>' + D.BASIC.filter(p => phraseState(p.id) === "known").length + '</b> / ' + D.BASIC.length + ' · 연습 중 ' + D.BASIC.filter(p => phraseState(p.id) === "learning").length + '</p>');
+  /* 오늘: 홈 맨 위에 두어 바로 훈련으로 들어가게 한다 (키·계정 안내가 있을 때만 그 아래) */
+  const ns = nextStep(), st = streak();
+  let t = '<div class="ec-row between"><b class="ec-today">' + Math.floor(min) + '분 <span class="ec-sub">/ ' + goal + '분</span></b><span class="ec-sub">말한 문장 ' + r.said + '개 · 연속 ' + st + '일</span></div>';
+  t += '<div class="ec-bar"><i style="width:' + clamp(Math.round(min / goal * 100), 0, 100) + '%"></i></div>';
+  t += courseCard();                                   /* 커리큘럼은 따로 카드로 두지 않고 오늘 루틴 안의 한 줄로 */
+  t += '<div class="ec-steps">' + STEPS.filter(k => p[k] > 0 && !(k === "rev" && r.st.revNA && !(r.st.rev > 0))).map(k => {
+    const done = stepDone(k);
+    return '<button class="ec-step' + (done ? " done" : "") + '" data-act="step" data-arg="' + k + '"><span>' + STEP_NAME[k] + stepSub(k) + '</span><b>' + (done ? "✓ " : "") + Math.min(r.st[k] || 0, 99) + ' / ' + p[k] + '</b></button>';
+  }).join("") + '</div>';
+  t += ns ? btn((STEPS.reduce((s0, k) => s0 + (r.st[k] || 0), 0) ? "이어서 하기: " : "오늘 루틴 시작: ") + STEP_NAME[ns], "routine", null, "wide") : '<div class="ec-msg">오늘 루틴을 마쳤습니다. 더 하고 싶으면 「훈련」에서 골라 주세요.</div>';
+  h += card("오늘", t);
+  if (easyMode()) h += card("기초 과정으로 진행 중", '<p class="ec-sub">쉬운 문장을 천천히, 짧게, 되풀이합니다. 오늘 할 일은 위 「오늘」의 단계만 차례로 누르면 됩니다. 소리가 빠르면 「설정」에서 더 느리게 바꿀 수 있습니다.</p><p class="ec-sub">익힌 쉬운 구문 <b>' + D.BASIC.filter(p => phraseState(p.id) === "known").length + '</b> / ' + D.BASIC.length + ' · 연습 중 ' + D.BASIC.filter(p => phraseState(p.id) === "learning").length + '</p>');
   h += card("나의 학습 현황", weekHtml());
   /* 등급과 목표 */
   let lv = "";
@@ -264,17 +275,6 @@ function drawHome() {
   lv += '<div class="ec-sub">누적 연습 ' + hm(totalSec()) + '. 한 단계(예: B1 → B2)에 약 200시간이 기준이고, 하루 ' + goal + '분·주 6일이면 ' + planMonths(200) + '입니다. 개인차가 큽니다.</div>';
   h += card("참고 등급", lv);
   if (last) h += card("앞으로의 성장 예상", growthHtml(last.score));
-  /* 오늘 */
-  const ns = nextStep(), st = streak();
-  let t = '<div class="ec-row between"><b class="ec-today">' + Math.floor(min) + '분 <span class="ec-sub">/ ' + goal + '분</span></b><span class="ec-sub">말한 문장 ' + r.said + '개 · 연속 ' + st + '일</span></div>';
-  t += '<div class="ec-bar"><i style="width:' + clamp(Math.round(min / goal * 100), 0, 100) + '%"></i></div>';
-  t += courseCard();                                   /* 커리큘럼은 따로 카드로 두지 않고 오늘 루틴 안의 한 줄로 */
-  t += '<div class="ec-steps">' + STEPS.filter(k => p[k] > 0 && !(k === "rev" && r.st.revNA && !(r.st.rev > 0))).map(k => {
-    const done = stepDone(k);
-    return '<button class="ec-step' + (done ? " done" : "") + '" data-act="step" data-arg="' + k + '"><span>' + STEP_NAME[k] + stepSub(k) + '</span><b>' + (done ? "✓ " : "") + Math.min(r.st[k] || 0, 99) + ' / ' + p[k] + '</b></button>';
-  }).join("") + '</div>';
-  t += ns ? btn((STEPS.reduce((s0, k) => s0 + (r.st[k] || 0), 0) ? "이어서 하기: " : "오늘 루틴 시작: ") + STEP_NAME[ns], "routine", null, "wide") : '<div class="ec-msg">오늘 루틴을 마쳤습니다. 더 하고 싶으면 「훈련」에서 골라 주세요.</div>';
-  h += card("오늘", t);
   const yq = pickYest(3), ya = yestAgo();
   h += card("짧게 하나만", '<p class="ec-sub">시작할 때는 지난번 문장 세 개를 우리말만 보고 말해 보고, 하루를 마칠 때는 오늘 있었던 일을 세 문장으로 말해 고침을 받습니다. 고쳐 준 문장은 내 구문에 담겨 다시 나옵니다.</p>' +
     '<div class="ec-row">' + btn(yq.length ? (ya === 1 ? "어제" : ya + "일 전") + " 복습 " + yq.length + "문제" : "복습할 지난 문장이 아직 없습니다", "yestGo", null, yq.length ? "" : "ghost") + btn("오늘 하루 세 문장", "todayGo", null, "ghost") + '</div>' + msgBox(U.shortMsg));
